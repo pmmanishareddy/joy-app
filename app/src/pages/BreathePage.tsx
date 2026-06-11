@@ -582,7 +582,7 @@ export default function BreathePage() {
           </div>
         </div>
         <button className={styles.completeBtn} onClick={() => { setScreen('pick'); cleanup() }}>Breathe again</button>
-        <button className={styles.completeLink} onClick={() => { cleanup(); navigate('/') }}>Back to Joy</button>
+        <button className={styles.completeLink} onClick={() => { cleanup(); navigate('/') }}>Back to Home</button>
       </div>
     </div>
   )

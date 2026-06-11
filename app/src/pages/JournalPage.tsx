@@ -1,5 +1,5 @@
-import { useState, useCallback } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useState, useCallback, useEffect } from 'react'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
 import { useJournal } from '../hooks/useJournal'
 import HomeBackground from '../components/home/HomeBackground'
@@ -27,11 +27,13 @@ export default function JournalPage() {
     jumpToDate,
   } = useJournal(user?.id)
 
+  const [searchParams, setSearchParams] = useSearchParams()
   const [editorOpen, setEditorOpen] = useState(false)
   const [editorDate, setEditorDate] = useState('')
   const [editorEntry, setEditorEntry] = useState<JournalEntry | null>(null)
   const [datePickerOpen, setDatePickerOpen] = useState(false)
   const [datePickerContext, setDatePickerContext] = useState<'list' | 'editor'>('list')
+  const [prefillText, setPrefillText] = useState<string | null>(null)
 
   const todayStr = (() => {
     const now = new Date()
@@ -48,6 +50,7 @@ export default function JournalPage() {
   const closeEditor = useCallback(async () => {
     setEditorOpen(false)
     setEditorEntry(null)
+    setPrefillText(null)
     await fetchWeek()
   }, [fetchWeek])
 
@@ -71,6 +74,15 @@ export default function JournalPage() {
     setDatePickerOpen(true)
   }
 
+  useEffect(() => {
+    const prompt = searchParams.get('prompt')
+    if (prompt && !editorOpen) {
+      setPrefillText(prompt)
+      setSearchParams({}, { replace: true })
+      openEditor(todayStr)
+    }
+  }, [searchParams, editorOpen, openEditor, todayStr, setSearchParams])
+
   const entryDates = entries.map(e => e.date)
 
   if (editorOpen) {
@@ -84,6 +96,7 @@ export default function JournalPage() {
           onDateClick={openEditorDatePicker}
           autoSave={autoSave}
           flushSave={flushSave}
+          prefillText={prefillText}
         />
         <DatePickerModal
           open={datePickerOpen}

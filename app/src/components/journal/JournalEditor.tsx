@@ -14,6 +14,7 @@ interface JournalEditorProps {
   onDateClick: () => void
   autoSave: (date: string, word: string, content: JournalBlock[], plain: string, stickers: boolean) => void
   flushSave: (date: string, word: string, content: JournalBlock[], plain: string, stickers: boolean) => Promise<void>
+  prefillText?: string | null
 }
 
 type PanelType = 'prompts' | 'colors' | 'stickers' | null
@@ -26,6 +27,7 @@ export default function JournalEditor({
   onDateClick,
   autoSave,
   flushSave,
+  prefillText,
 }: JournalEditorProps) {
   const [word, setWord] = useState(entry?.word_of_day ?? '')
   const [activePanel, setActivePanel] = useState<PanelType>(null)
@@ -65,6 +67,26 @@ export default function JournalEditor({
   useEffect(() => {
     setWord(entry?.word_of_day ?? '')
   }, [entry, date])
+
+  useEffect(() => {
+    if (prefillText && editorRef.current) {
+      const existing = editorRef.current.textContent ?? ''
+      if (!existing.includes(prefillText)) {
+        if (existing.trim()) {
+          editorRef.current.appendChild(document.createElement('br'))
+          editorRef.current.appendChild(document.createElement('br'))
+        }
+        const span = document.createElement('span')
+        span.className = styles.promptText
+        span.textContent = prefillText
+        editorRef.current.appendChild(span)
+        editorRef.current.appendChild(document.createElement('br'))
+        editorRef.current.appendChild(document.createElement('br'))
+        placeCaretAtEnd(editorRef.current)
+        triggerAutoSave()
+      }
+    }
+  }, [prefillText, triggerAutoSave])
 
   const getEditorState = useCallback(() => {
     if (!editorRef.current) return { content: [] as JournalBlock[], plainText: '', hasStickers: false }

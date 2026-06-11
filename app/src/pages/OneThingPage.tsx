@@ -140,6 +140,8 @@ export default function OneThingPage() {
             &#8592;
           </button>
           <span className={styles.headerTitle}>One Thing</span>
+          <div className={styles.headerSpacer} />
+          <OrchidLogo size={36} />
         </div>
 
         {/* INPUT STATE */}
@@ -260,11 +262,14 @@ export default function OneThingPage() {
               <div className={styles.completedText}>Nice. That counts.</div>
             </div>
             <div className={styles.completedActions}>
-              <button className={styles.completedBtn} onClick={() => navigate('/')}>
+              <button className={styles.completedBtn} onClick={() => {
+                const text = todayEntry?.suggestion ?? currentSuggestion?.suggestion ?? ''
+                navigate(`/journal?prompt=${encodeURIComponent('I completed my one thing: ' + text)}`)
+              }}>
                 <span>📝</span> Write about it
               </button>
-              <button className={styles.completedBtn} onClick={() => navigate('/')}>
-                <span>🌬️</span> Breathe
+              <button className={styles.completedBtn} onClick={() => navigate('/breathe')}>
+                <span>🧘</span> Breathe
               </button>
             </div>
             <span className={styles.changeLink} onClick={() => navigate('/')}>
