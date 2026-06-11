@@ -19,7 +19,7 @@ const MOOD_NAMES: Record<string, string> = {
   sad: 'low', happy: 'good', neutral: 'neutral',
 }
 
-function speak(text: string, rate?: number): Promise<void> {
+function speak(text: string, rate?: number, audioCtx?: AudioContext | null): Promise<void> {
   return new Promise((resolve) => {
     if (!('speechSynthesis' in window)) { resolve(); return }
     speechSynthesis.cancel()
@@ -33,8 +33,15 @@ function speak(text: string, rate?: number): Promise<void> {
       || voices.find(v => v.name.includes('Samantha'))
       || voices.find(v => v.lang.startsWith('en') && v.localService)
     if (preferred) utt.voice = preferred
-    utt.onend = () => resolve()
-    utt.onerror = () => resolve()
+    utt.onend = () => {
+      // iOS suspends AudioContext when SpeechSynthesis takes over audio session
+      if (audioCtx && audioCtx.state !== 'running') audioCtx.resume()
+      resolve()
+    }
+    utt.onerror = () => {
+      if (audioCtx && audioCtx.state !== 'running') audioCtx.resume()
+      resolve()
+    }
     speechSynthesis.speak(utt)
   })
 }
@@ -140,6 +147,7 @@ export default function BreathePage() {
       src.buffer = buf
       src.connect(ctx.destination)
       src.start(0)
+      ctx.onstatechange = () => { if (ctx.state === 'suspended' || (ctx.state as string) === 'interrupted') ctx.resume() }
       ctx.resume().then(() => { audioCtxRef.current = ctx })
       document.removeEventListener('touchstart', unlockAudio)
       document.removeEventListener('touchend', unlockAudio)
@@ -164,6 +172,7 @@ export default function BreathePage() {
     const ACtx = window.AudioContext || (window as any).webkitAudioContext
     if (!audioCtxRef.current && ACtx) {
       const ctx = new ACtx() as AudioContext
+      ctx.onstatechange = () => { if (ctx.state === 'suspended' || (ctx.state as string) === 'interrupted') ctx.resume() }
       ctx.resume()
       audioCtxRef.current = ctx
     }
@@ -279,7 +288,7 @@ export default function BreathePage() {
     saveSession(selectedTechnique, elapsedRef.current, cycleCountRef.current)
 
     if (voiceEnabled) {
-      speak(CLOSING_TEXT, VOICE_CONFIG.introRate)
+      speak(CLOSING_TEXT, VOICE_CONFIG.introRate, audioCtxRef.current)
     }
 
     setTimeout(() => setScreen('complete'), 1500)
@@ -301,12 +310,12 @@ export default function BreathePage() {
 
     async function beginAfterIntro() {
       if (voiceEnabled) {
-        await speak(INTRO_TEXT, VOICE_CONFIG.introRate)
+        await speak(INTRO_TEXT, VOICE_CONFIG.introRate, audioCtxRef.current)
         if (cancelledRef.current) return
         if (selectedTechnique === 'belly') {
           await new Promise(r => setTimeout(r, 1500))
           if (cancelledRef.current) return
-          await speak(BELLY_INTRO, VOICE_CONFIG.introRate)
+          await speak(BELLY_INTRO, VOICE_CONFIG.introRate, audioCtxRef.current)
         }
         await new Promise(r => setTimeout(r, 2000))
       } else {
@@ -340,7 +349,7 @@ export default function BreathePage() {
         if (voiceEnabled) {
           const phrases = tech.voice[phase.type]
           const phrase = phrases[cycleCountRef.current % phrases.length]
-          speak(phrase)
+          speak(phrase, undefined, audioCtxRef.current)
         }
 
         let remaining = phase.duration
@@ -370,7 +379,7 @@ export default function BreathePage() {
               if (voiceEnabled) {
                 await new Promise(r => setTimeout(r, 1500))
                 if (cancelledRef.current) return
-                await speak(CYCLE_BRIDGES[cycleCountRef.current % CYCLE_BRIDGES.length], VOICE_CONFIG.talkRate)
+                await speak(CYCLE_BRIDGES[cycleCountRef.current % CYCLE_BRIDGES.length], VOICE_CONFIG.talkRate, audioCtxRef.current)
                 await new Promise(r => setTimeout(r, 1800))
               } else {
                 await new Promise(r => setTimeout(r, 3000))
