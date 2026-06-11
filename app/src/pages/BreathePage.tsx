@@ -108,6 +108,9 @@ export default function BreathePage() {
   const [duration, setDuration] = useState(2)
   const [voiceEnabled, setVoiceEnabled] = useState(true)
   const [musicEnabled, setMusicEnabled] = useState(true)
+  const voiceRef = useRef(true)
+  const musicRef = useRef(true)
+  const shouldEndRef = useRef(false)
 
   const [phaseType, setPhaseType] = useState<PhaseType | null>(null)
   const [instruction, setInstruction] = useState('Ready')
@@ -166,7 +169,7 @@ export default function BreathePage() {
   }, [])
 
   const startMusic = useCallback(() => {
-    if (!musicEnabled) return
+    if (!musicRef.current) return
 
     // If AudioContext wasn't unlocked yet, create one now
     const ACtx = window.AudioContext || (window as any).webkitAudioContext
@@ -232,7 +235,7 @@ export default function BreathePage() {
     })
     chordIndex = 1
     pianoIntervalRef.current = window.setInterval(playChord, 5500)
-  }, [musicEnabled])
+  }, [])
 
   const stopMusic = useCallback(() => {
     if (pianoIntervalRef.current) { clearInterval(pianoIntervalRef.current); pianoIntervalRef.current = null }
@@ -303,6 +306,7 @@ export default function BreathePage() {
   const startSession = useCallback(() => {
     setScreen('session')
     cancelledRef.current = false
+    shouldEndRef.current = false
     elapsedRef.current = 0
     cycleCountRef.current = 0
     setInstruction('Ready')
@@ -315,7 +319,7 @@ export default function BreathePage() {
     const tech = TECHNIQUES[selectedTechnique]
 
     async function beginAfterIntro() {
-      if (voiceEnabled) {
+      if (voiceRef.current) {
         await speak(INTRO_TEXT, VOICE_CONFIG.introRate, audioCtxRef.current)
         if (cancelledRef.current) return
         if (selectedTechnique === 'belly') {
@@ -332,8 +336,10 @@ export default function BreathePage() {
       intervalRef.current = window.setInterval(() => {
         elapsedRef.current++
         updateTimer()
+        // Just flag that time is up — the cycle loop will finish gracefully
         if (elapsedRef.current >= duration * 60) {
-          completeSession()
+          shouldEndRef.current = true
+          if (intervalRef.current) { clearInterval(intervalRef.current); intervalRef.current = null }
         }
       }, 1000)
 
@@ -345,17 +351,15 @@ export default function BreathePage() {
 
       async function runPhase() {
         if (cancelledRef.current) return
-        if (elapsedRef.current >= duration * 60) return
 
         const phase = tech.phases[phaseIndex]
         setInstruction(phase.name)
         setPhaseDuration(phase.duration)
         setPhaseType(phase.type)
 
-        if (voiceEnabled) {
+        if (voiceRef.current) {
           const phrases = tech.voice[phase.type]
           const phrase = phrases[cycleCountRef.current % phrases.length]
-          // Use faster rate for short phases so voice fits within the countdown
           const rate = phase.duration <= 4 ? VOICE_CONFIG.talkRate : VOICE_CONFIG.breathRate
           speak(phrase, rate, audioCtxRef.current)
         }
@@ -376,24 +380,28 @@ export default function BreathePage() {
           clearInterval(countInterval)
           phaseIndex++
           if (phaseIndex >= tech.phases.length) {
+            // Cycle complete
             phaseIndex = 0
             cycleCountRef.current++
-            const c = cycleCountRef.current
-            setCycleText('Cycle ' + c)
+            setCycleText('Cycle ' + cycleCountRef.current)
 
-            if (elapsedRef.current < duration * 60) {
-              setPhaseType(null)
-              setTextVisible(false)
-              if (voiceEnabled) {
-                await new Promise(r => setTimeout(r, 1500))
-                if (cancelledRef.current) return
-                await speak(CYCLE_BRIDGES[cycleCountRef.current % CYCLE_BRIDGES.length], VOICE_CONFIG.talkRate, audioCtxRef.current)
-                await new Promise(r => setTimeout(r, 1800))
-              } else {
-                await new Promise(r => setTimeout(r, 3000))
-              }
-              setTextVisible(true)
+            // If time is up, finish gracefully after completing the cycle
+            if (shouldEndRef.current) {
+              completeSession()
+              return
             }
+
+            setPhaseType(null)
+            setTextVisible(false)
+            if (voiceRef.current) {
+              await new Promise(r => setTimeout(r, 1500))
+              if (cancelledRef.current) return
+              await speak(CYCLE_BRIDGES[cycleCountRef.current % CYCLE_BRIDGES.length], VOICE_CONFIG.talkRate, audioCtxRef.current)
+              await new Promise(r => setTimeout(r, 1800))
+            } else {
+              await new Promise(r => setTimeout(r, 3000))
+            }
+            setTextVisible(true)
           } else {
             setPhaseType(null)
             setTextVisible(false)
@@ -408,7 +416,7 @@ export default function BreathePage() {
     }
 
     beginAfterIntro()
-  }, [selectedTechnique, duration, voiceEnabled, startMusic, updateTimer, completeSession])
+  }, [selectedTechnique, duration, startMusic, updateTimer, completeSession])
 
   const endSession = useCallback(() => {
     cleanup()
@@ -416,18 +424,21 @@ export default function BreathePage() {
   }, [cleanup])
 
   const toggleVoice = () => {
-    setVoiceEnabled(v => {
-      if (v) speechSynthesis.cancel()
-      return !v
-    })
+    const next = !voiceRef.current
+    voiceRef.current = next
+    setVoiceEnabled(next)
+    if (!next && 'speechSynthesis' in window) speechSynthesis.cancel()
   }
 
   const toggleMusic = () => {
-    setMusicEnabled(v => {
-      if (v) stopMusic()
-      else startMusic()
-      return !v
-    })
+    const next = !musicRef.current
+    musicRef.current = next
+    setMusicEnabled(next)
+    if (!next) {
+      stopMusic()
+    } else {
+      startMusic()
+    }
   }
 
   const flowerClass = [
