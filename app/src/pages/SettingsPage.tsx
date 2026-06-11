@@ -117,6 +117,9 @@ export default function SettingsPage() {
   const [saved, setSaved] = useState(false)
   const [expanded, setExpanded] = useState<Section>(null)
   const [signingOut, setSigningOut] = useState(false)
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
+  const [deleting, setDeleting] = useState(false)
+  const [deleteError, setDeleteError] = useState('')
   const savedTimer = useRef<ReturnType<typeof setTimeout>>()
 
   useEffect(() => {
@@ -176,6 +179,18 @@ export default function SettingsPage() {
 
   const handleSignOut = async () => {
     setSigningOut(true)
+    await supabase.auth.signOut()
+  }
+
+  const handleDeleteAccount = async () => {
+    setDeleting(true)
+    setDeleteError('')
+    const { error } = await supabase.functions.invoke('delete-account')
+    if (error) {
+      setDeleteError('Something went wrong. Please try again.')
+      setDeleting(false)
+      return
+    }
     await supabase.auth.signOut()
   }
 
@@ -450,7 +465,41 @@ export default function SettingsPage() {
             {signingOut ? 'Signing out...' : 'Sign out'}
           </button>
         </div>
+
+        <div className={styles.deleteSection}>
+          <button className={styles.deleteBtn} onClick={() => setShowDeleteConfirm(true)}>
+            Delete my account
+          </button>
+        </div>
       </div>
+
+      {showDeleteConfirm && (
+        <div className={styles.overlay} onClick={() => !deleting && setShowDeleteConfirm(false)}>
+          <div className={styles.dialog} onClick={e => e.stopPropagation()}>
+            <h3 className={styles.dialogTitle}>Delete your account?</h3>
+            <p className={styles.dialogText}>
+              This will permanently delete your profile, journal entries, mood data, and everything associated with your account. This cannot be undone.
+            </p>
+            {deleteError && <p className={styles.dialogError}>{deleteError}</p>}
+            <div className={styles.dialogActions}>
+              <button
+                className={styles.dialogCancel}
+                onClick={() => setShowDeleteConfirm(false)}
+                disabled={deleting}
+              >
+                Keep my account
+              </button>
+              <button
+                className={styles.dialogDelete}
+                onClick={handleDeleteAccount}
+                disabled={deleting}
+              >
+                {deleting ? 'Deleting...' : 'Yes, delete everything'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

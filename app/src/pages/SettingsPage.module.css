@@ -174,3 +174,111 @@
   opacity: 0.5;
   cursor: default;
 }
+
+.deleteSection {
+  padding: 8px 20px 32px;
+  text-align: center;
+  border-top: 1px solid var(--joy-card-border);
+  margin-top: 8px;
+  padding-top: 20px;
+}
+.deleteBtn {
+  background: none;
+  border: none;
+  color: var(--joy-text-tertiary);
+  font-size: 13px;
+  cursor: pointer;
+  padding: 8px 16px;
+  border-radius: 8px;
+  transition: all 150ms;
+}
+.deleteBtn:hover {
+  color: var(--joy-error);
+  background: var(--joy-error-bg);
+}
+
+/* Delete confirmation dialog */
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4);
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  animation: fadeIn 150ms ease;
+}
+.dialog {
+  background: var(--joy-card);
+  border-radius: 16px;
+  padding: 24px;
+  max-width: 340px;
+  width: 100%;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+  animation: dialogIn 200ms ease;
+}
+@keyframes dialogIn {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
+}
+.dialogTitle {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--joy-text);
+  margin-bottom: 8px;
+}
+.dialogText {
+  font-size: 14px;
+  color: var(--joy-text-secondary);
+  line-height: 1.5;
+  margin-bottom: 20px;
+}
+.dialogError {
+  font-size: 13px;
+  color: var(--joy-error);
+  background: var(--joy-error-bg);
+  padding: 8px 12px;
+  border-radius: 8px;
+  margin-bottom: 16px;
+}
+.dialogActions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.dialogCancel {
+  padding: 12px;
+  border-radius: 10px;
+  border: 1.5px solid var(--joy-card-border);
+  background: none;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--joy-text);
+  cursor: pointer;
+  transition: all 150ms;
+}
+.dialogCancel:hover {
+  background: var(--joy-primary-light);
+  border-color: var(--joy-primary);
+  color: var(--joy-primary);
+}
+.dialogDelete {
+  padding: 12px;
+  border-radius: 10px;
+  border: none;
+  background: var(--joy-error);
+  font-size: 14px;
+  font-weight: 600;
+  color: #fff;
+  cursor: pointer;
+  transition: all 150ms;
+}
+.dialogDelete:hover {
+  background: #B5635E;
+}
+.dialogDelete:disabled,
+.dialogCancel:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
