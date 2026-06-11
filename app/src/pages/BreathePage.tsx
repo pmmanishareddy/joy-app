@@ -133,8 +133,17 @@ export default function BreathePage() {
   const startMusic = useCallback(() => {
     if (!musicEnabled || audioCtxRef.current) return
     const ctx = new AudioContext()
-    if (ctx.state === 'suspended') ctx.resume()
     audioCtxRef.current = ctx
+
+    // Mobile browsers require playing audio synchronously within a user gesture.
+    // Play a silent buffer to unlock the audio context, then resume.
+    const silent = ctx.createBuffer(1, 1, ctx.sampleRate)
+    const src = ctx.createBufferSource()
+    src.buffer = silent
+    src.connect(ctx.destination)
+    src.start()
+    if (ctx.state === 'suspended') ctx.resume()
+
     const gain = ctx.createGain()
     gain.gain.setValueAtTime(0, ctx.currentTime)
     gain.gain.linearRampToValueAtTime(1, ctx.currentTime + 5)
@@ -177,7 +186,13 @@ export default function BreathePage() {
       })
       chordIndex++
     }
-    setTimeout(playChord, 2000)
+    // Schedule first chord via AudioContext timeline (stays within gesture scope)
+    const now = ctx.currentTime
+    const chords0 = chords[0]
+    chords0.forEach((freq, i) => {
+      playPianoNote(ctx, gain, reverb, freq, now + 2 + i * 0.8, 0.055 + (i === 0 ? 0.01 : 0))
+    })
+    chordIndex = 1
     pianoIntervalRef.current = window.setInterval(playChord, 5500)
   }, [musicEnabled])
 
