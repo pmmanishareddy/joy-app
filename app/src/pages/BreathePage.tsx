@@ -355,7 +355,9 @@ export default function BreathePage() {
         if (voiceEnabled) {
           const phrases = tech.voice[phase.type]
           const phrase = phrases[cycleCountRef.current % phrases.length]
-          speak(phrase, undefined, audioCtxRef.current)
+          // Use faster rate for short phases so voice fits within the countdown
+          const rate = phase.duration <= 4 ? VOICE_CONFIG.talkRate : VOICE_CONFIG.breathRate
+          speak(phrase, rate, audioCtxRef.current)
         }
 
         let remaining = phase.duration
