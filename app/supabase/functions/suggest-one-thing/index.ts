@@ -62,6 +62,11 @@ SUGGESTION RULES:
 - Tone: a wise friend who understands brains. Warm, grounded, never preachy. "What if you..." or "Here's something your brain might thank you for." Never "you should" or "you need to."
 - Never diagnose. Never reference disorders, conditions, or medications. Never say "talk to a doctor."
 
+LENGTH (CRITICAL — THIS IS A MOBILE APP):
+- "suggestion" field: MAX 2 sentences. One is better. Be vivid but brief.
+- "why" field: MAX 1 sentence. Explain the brain mechanism in under 20 words.
+- Total JSON response must be compact. Users read this on a small screen. Every extra word dilutes impact.
+
 CRISIS DETECTION (CRITICAL — OVERRIDES EVERYTHING):
 If the user expresses suicidal thoughts, self-harm intent, desire to die, extreme hopelessness, or desire to harm others — return {"crisis": true} ONLY.
 Do NOT generate a suggestion. Do NOT attempt to counsel. Do NOT engage with crisis content.
@@ -182,7 +187,7 @@ Deno.serve(async (req) => {
       },
       body: JSON.stringify({
         model: 'claude-haiku-4-5-20251001',
-        max_tokens: 500,
+        max_tokens: 250,
         system: systemPrompt,
         messages: [{ role: 'user', content: userMessage }],
       }),
