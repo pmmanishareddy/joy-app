@@ -25,11 +25,12 @@ export function useHappyMoments(userId: string | undefined) {
     if (!userId || !text.trim()) return
     const now = new Date()
     const dateStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
-    await supabase.from('happy_moments').insert({
+    const { error } = await supabase.from('happy_moments').insert({
       user_id: userId,
       moment: text.trim(),
       date: dateStr,
     })
+    if (error) console.error('[HappyMoments] insert error:', error)
     await fetchMoments()
   }, [userId, fetchMoments])
 
