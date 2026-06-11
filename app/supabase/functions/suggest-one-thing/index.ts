@@ -116,13 +116,13 @@ Deno.serve(async (req) => {
         .single(),
       supabase
         .from('happy_moments')
-        .select('text')
+        .select('moment')
         .eq('user_id', user.id)
         .order('created_at', { ascending: false })
         .limit(10),
     ])
 
-    const happyMoments = (happyData ?? []).map((r: { text: string }) => r.text)
+    const happyMoments = (happyData ?? []).map((r: { moment: string }) => r.moment)
 
     const systemPrompt = buildSystemPrompt()
     const userMessage = buildUserMessage(userInput, feeling, profile, previousSuggestions, happyMoments)

@@ -1,6 +1,7 @@
 export interface HappyMoment {
   id: string
   user_id: string
-  text: string
+  moment: string
+  date: string
   created_at: string
 }

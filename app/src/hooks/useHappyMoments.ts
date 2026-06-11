@@ -23,9 +23,12 @@ export function useHappyMoments(userId: string | undefined) {
 
   const addMoment = useCallback(async (text: string) => {
     if (!userId || !text.trim()) return
+    const now = new Date()
+    const dateStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
     await supabase.from('happy_moments').insert({
       user_id: userId,
-      text: text.trim(),
+      moment: text.trim(),
+      date: dateStr,
     })
     await fetchMoments()
   }, [userId, fetchMoments])
@@ -36,7 +39,7 @@ export function useHappyMoments(userId: string | undefined) {
   }, [])
 
   const getRecentTexts = useCallback((count = 10): string[] => {
-    return moments.slice(0, count).map(m => m.text)
+    return moments.slice(0, count).map(m => m.moment)
   }, [moments])
 
   return { moments, loading, addMoment, deleteMoment, getRecentTexts, refetch: fetchMoments }

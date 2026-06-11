@@ -27,7 +27,7 @@ function formatTime(dateStr: string): string {
   return `${h % 12 || 12}:${m} ${ampm}`
 }
 
-function groupByDate(moments: { id: string; text: string; created_at: string }[], todayStr: string) {
+function groupByDate(moments: { id: string; moment: string; created_at: string }[], todayStr: string) {
   const groups: { label: string; items: typeof moments }[] = []
   const map = new Map<string, typeof moments>()
 
@@ -109,7 +109,7 @@ export default function HappyMomentsPage() {
                 {group.items.map(m => (
                   <div key={m.id} className={styles.momentCard}>
                     <span className={styles.momentIcon}>💛</span>
-                    <span className={styles.momentText}>{m.text}</span>
+                    <span className={styles.momentText}>{m.moment}</span>
                     <span className={styles.momentTime}>{formatTime(m.created_at)}</span>
                   </div>
                 ))}
