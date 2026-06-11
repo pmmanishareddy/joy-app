@@ -21,7 +21,7 @@ type PanelType = 'prompts' | 'colors' | 'stickers' | null
 export default function JournalEditor({
   date,
   entry,
-  saving,
+  saving: _,
   onBack,
   onDateClick,
   autoSave,

@@ -73,15 +73,6 @@ export default function AuthPage() {
     setResent(false)
   }
 
-  const handleGoogle = async () => {
-    setError('')
-    const { error: authError } = await supabase.auth.signInWithOAuth({
-      provider: 'google',
-      options: { redirectTo: window.location.origin },
-    })
-    if (authError) setError(authError.message)
-  }
-
   if (signedUp) {
     return (
       <div className={styles.page}>

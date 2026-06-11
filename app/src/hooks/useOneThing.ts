@@ -1,31 +1,9 @@
 import { useEffect, useState, useCallback, useRef } from 'react'
 import { supabase } from '../lib/supabase'
-import { OT_DEMO_SUGGESTIONS } from '../types/oneThing'
 import type { Feeling } from '../types/mood'
 import type { OneThingEntry, OneThingSuggestion } from '../types/oneThing'
 
 const MAX_PER_DAY = 3
-
-function pickDemoSuggestion(
-  feeling: Feeling | null,
-  usedIndices: number[]
-): OneThingSuggestion {
-  let pool = OT_DEMO_SUGGESTIONS.map((s, i) => ({ ...s, _idx: i }))
-    .filter(s => !usedIndices.includes(s._idx))
-
-  if (feeling) {
-    const tagged = pool.filter(s => s.tags.includes(feeling))
-    if (tagged.length > 0) pool = tagged
-  }
-
-  if (pool.length === 0) {
-    pool = OT_DEMO_SUGGESTIONS.map((s, i) => ({ ...s, _idx: i }))
-  }
-
-  const pick = pool[Math.floor(Math.random() * pool.length)]
-  usedIndices.push(pick._idx)
-  return pick
-}
 
 export function useOneThing(userId: string | undefined) {
   const [todayEntry, setTodayEntry] = useState<OneThingEntry | null>(null)

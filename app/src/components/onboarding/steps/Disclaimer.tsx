@@ -1,4 +1,3 @@
-import { ReactNode } from 'react'
 import { OnboardingData } from '../types'
 import Button from '../../ui/Button'
 import JarHeartsIcon from '../../ui/JarHeartsIcon'
