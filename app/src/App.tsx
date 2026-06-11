@@ -7,6 +7,7 @@ import HomePage from './pages/HomePage'
 import OneThingPage from './pages/OneThingPage'
 import JournalPage from './pages/JournalPage'
 import SettingsPage from './pages/SettingsPage'
+import BreathePage from './pages/BreathePage'
 
 function AppRoutes() {
   const { user, loading: authLoading } = useAuth()
@@ -40,6 +41,7 @@ function AppRoutes() {
       <Route path="/" element={<HomePage />} />
       <Route path="/one-thing" element={<OneThingPage />} />
       <Route path="/journal" element={<JournalPage />} />
+      <Route path="/breathe" element={<BreathePage />} />
       <Route path="/settings" element={<SettingsPage />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
