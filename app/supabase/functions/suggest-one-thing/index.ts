@@ -37,6 +37,7 @@ function buildUserMessage(
   feeling: string | null,
   profile: Record<string, unknown> | null,
   previousSuggestions: string[],
+  happyMoments: string[],
 ): string {
   const parts: string[] = []
 
@@ -63,6 +64,10 @@ function buildUserMessage(
     if (ctx.length > 0) {
       parts.push(`\nAbout me:\n${ctx.join('\n')}`)
     }
+  }
+
+  if (happyMoments.length > 0) {
+    parts.push(`\nThings that recently made me happy (suggest something in a similar spirit, but not the exact same thing):\n${happyMoments.map(m => `- ${m}`).join('\n')}`)
   }
 
   if (previousSuggestions.length > 0) {
@@ -103,14 +108,24 @@ Deno.serve(async (req) => {
 
     const { userInput, feeling, previousSuggestions = [] } = await req.json()
 
-    const { data: profile } = await supabase
-      .from('profiles')
-      .select('name, occupation, happy_activities, heavy_stressors, coping_style, work_timings, exercise_frequency')
-      .eq('id', user.id)
-      .single()
+    const [{ data: profile }, { data: happyData }] = await Promise.all([
+      supabase
+        .from('profiles')
+        .select('name, occupation, happy_activities, heavy_stressors, coping_style, work_timings, exercise_frequency')
+        .eq('id', user.id)
+        .single(),
+      supabase
+        .from('happy_moments')
+        .select('text')
+        .eq('user_id', user.id)
+        .order('created_at', { ascending: false })
+        .limit(10),
+    ])
+
+    const happyMoments = (happyData ?? []).map((r: { text: string }) => r.text)
 
     const systemPrompt = buildSystemPrompt()
-    const userMessage = buildUserMessage(userInput, feeling, profile, previousSuggestions)
+    const userMessage = buildUserMessage(userInput, feeling, profile, previousSuggestions, happyMoments)
 
     const response = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',

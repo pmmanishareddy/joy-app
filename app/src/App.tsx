@@ -8,6 +8,7 @@ import OneThingPage from './pages/OneThingPage'
 import JournalPage from './pages/JournalPage'
 import SettingsPage from './pages/SettingsPage'
 import BreathePage from './pages/BreathePage'
+import HappyMomentsPage from './pages/HappyMomentsPage'
 
 function AppRoutes() {
   const { user, loading: authLoading } = useAuth()
@@ -42,6 +43,7 @@ function AppRoutes() {
       <Route path="/one-thing" element={<OneThingPage />} />
       <Route path="/journal" element={<JournalPage />} />
       <Route path="/breathe" element={<BreathePage />} />
+      <Route path="/happy-moments" element={<HappyMomentsPage />} />
       <Route path="/settings" element={<SettingsPage />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

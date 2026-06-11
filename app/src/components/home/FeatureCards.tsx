@@ -6,7 +6,7 @@ const CARDS = [
   { icon: '✨', title: 'One Thing', desc: 'The one thing to do right now', path: '/one-thing' },
   { icon: '📝', title: 'Journal', desc: 'Write about your day', path: '/journal' },
   { icon: '🪷', title: 'Breathe', desc: 'Calm your mind', path: '/breathe' },
-  { icon: '💖', title: 'Happy Moments', desc: 'What made you smile?', path: '' },
+  { icon: '💛', title: 'Happy Moments', desc: 'What made you smile?', path: '/happy-moments' },
 ]
 
 interface FeatureCardsProps {
