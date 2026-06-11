@@ -71,9 +71,24 @@ export default function Basics({ data, onChange, onNext }: BasicsProps) {
         <label className={styles.label}>What do you do?</label>
         <div className={styles.chipGrid}>
           {OCCUPATIONS.map(o => (
-            <Chip key={o} label={o} selected={data.occupation === o} onClick={() => onChange({ occupation: o })} />
+            <Chip
+              key={o}
+              label={o}
+              selected={o === 'Other' ? data.occupation !== '' && !OCCUPATIONS.slice(0, -1).includes(data.occupation) : data.occupation === o}
+              onClick={() => onChange({ occupation: o === 'Other' ? 'Other' : o })}
+            />
           ))}
         </div>
+        {data.occupation !== '' && !OCCUPATIONS.slice(0, -1).includes(data.occupation) && (
+          <div style={{ marginTop: 8 }}>
+            <InputField
+              placeholder="What do you do?"
+              value={data.occupation === 'Other' ? '' : data.occupation}
+              onChange={e => onChange({ occupation: e.target.value || 'Other' })}
+              maxLength={50}
+            />
+          </div>
+        )}
       </div>
 
       <div className={styles.section}>

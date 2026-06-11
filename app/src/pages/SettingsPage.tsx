@@ -260,9 +260,24 @@ export default function SettingsPage() {
               <label className={styles.label}>Occupation</label>
               <div className={styles.chipGrid}>
                 {OCCUPATIONS.map(o => (
-                  <Chip key={o} label={o} selected={profile.occupation === o} onClick={() => update({ occupation: o })} />
+                  <Chip
+                    key={o}
+                    label={o}
+                    selected={o === 'Other' ? profile.occupation !== '' && !OCCUPATIONS.slice(0, -1).includes(profile.occupation) : profile.occupation === o}
+                    onClick={() => update({ occupation: o === 'Other' ? 'Other' : o })}
+                  />
                 ))}
               </div>
+              {profile.occupation !== '' && !OCCUPATIONS.slice(0, -1).includes(profile.occupation) && (
+                <div style={{ marginTop: 8 }}>
+                  <InputField
+                    placeholder="What do you do?"
+                    value={profile.occupation === 'Other' ? '' : profile.occupation}
+                    onChange={e => update({ occupation: e.target.value || 'Other' })}
+                    maxLength={50}
+                  />
+                </div>
+              )}
             </div>
             <div className={styles.field}>
               <label className={styles.label}>Work timings</label>
