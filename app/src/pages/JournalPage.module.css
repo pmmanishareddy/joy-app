@@ -214,3 +214,26 @@
   background: var(--joy-primary-hover);
   box-shadow: 0 6px 28px rgba(142, 122, 181, 0.5);
 }
+
+@media (max-width: 380px) {
+  .header {
+    padding: 52px 16px 12px;
+  }
+  .weekSelector {
+    padding: 4px 16px 16px;
+    gap: 12px;
+  }
+  .weekLabel {
+    font-size: 18px;
+  }
+  .entries {
+    padding: 0 16px;
+  }
+  .entryCard {
+    padding: 12px 14px;
+    gap: 10px;
+  }
+  .fab {
+    left: 16px;
+  }
+}

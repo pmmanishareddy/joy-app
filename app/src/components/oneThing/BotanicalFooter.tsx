@@ -4,9 +4,10 @@ import styles from './BotanicalFooter.module.css'
 
 interface BotanicalFooterProps {
   visible: boolean
+  showAffirmation?: boolean
 }
 
-export default function BotanicalFooter({ visible }: BotanicalFooterProps) {
+export default function BotanicalFooter({ visible, showAffirmation = true }: BotanicalFooterProps) {
   const affirmation = useMemo(
     () => OT_AFFIRMATIONS[Math.floor(Math.random() * OT_AFFIRMATIONS.length)],
     []
@@ -16,7 +17,7 @@ export default function BotanicalFooter({ visible }: BotanicalFooterProps) {
 
   return (
     <div className={styles.footer}>
-      <p className={styles.affirmation}>{affirmation}</p>
+      {showAffirmation && <p className={styles.affirmation}>{affirmation}</p>}
       <div className={styles.flowersWrap}>
         <svg viewBox="0 0 340 140" fill="none" xmlns="http://www.w3.org/2000/svg">
           {/* Pink rose, left-center */}

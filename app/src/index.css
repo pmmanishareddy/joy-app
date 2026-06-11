@@ -67,6 +67,13 @@ img, svg {
   to { transform: rotate(360deg); }
 }
 
+/* Small screens (iPhone SE, Samsung Galaxy S series at 360-375px) */
+@media (max-width: 380px) {
+  body {
+    font-size: 14px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

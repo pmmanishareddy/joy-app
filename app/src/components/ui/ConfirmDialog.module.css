@@ -1,0 +1,96 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: fadeIn 200ms ease;
+  padding: 24px;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.card {
+  width: 100%;
+  max-width: 320px;
+  background: var(--joy-card);
+  border-radius: var(--joy-radius-lg);
+  padding: 28px 24px 24px;
+  text-align: center;
+  animation: cardPop 250ms var(--joy-ease-emphasized);
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.15);
+}
+
+@keyframes cardPop {
+  from { opacity: 0; transform: scale(0.92) translateY(8px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.icon {
+  font-size: 36px;
+  margin-bottom: 12px;
+}
+
+.title {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--joy-text);
+  margin-bottom: 8px;
+}
+
+.message {
+  font-size: 14px;
+  color: var(--joy-text-secondary);
+  line-height: 1.5;
+  margin-bottom: 24px;
+}
+
+.actions {
+  display: flex;
+  gap: 12px;
+}
+
+.cancelBtn,
+.destructiveBtn,
+.confirmBtn {
+  flex: 1;
+  padding: 12px 0;
+  border-radius: var(--joy-radius-md);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 200ms;
+}
+
+.cancelBtn {
+  background: var(--joy-primary-light);
+  border: 1.5px solid rgba(142, 122, 181, 0.2);
+  color: var(--joy-primary);
+}
+.cancelBtn:hover {
+  background: #E8E0F2;
+  border-color: var(--joy-primary);
+}
+
+.destructiveBtn {
+  background: var(--joy-error);
+  border: none;
+  color: #fff;
+}
+.destructiveBtn:hover {
+  background: #B5635E;
+}
+
+.confirmBtn {
+  background: var(--joy-primary);
+  border: none;
+  color: #fff;
+}
+.confirmBtn:hover {
+  background: var(--joy-primary-hover);
+}

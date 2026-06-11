@@ -1,10 +1,22 @@
+import { useNavigate } from 'react-router-dom'
+
 interface OrchidLogoProps {
   size?: number
 }
 
 export default function OrchidLogo({ size = 80 }: OrchidLogoProps) {
+  const navigate = useNavigate()
+
   return (
-    <svg width={size} height={size * 1.1} viewBox="0 0 100 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <svg
+      width={size}
+      height={size * 1.1}
+      viewBox="0 0 100 110"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      onClick={() => navigate('/')}
+      style={{ cursor: 'pointer', flexShrink: 0 }}
+    >
       <defs>
         <linearGradient id="ol-pg" x1="30%" y1="0%" x2="70%" y2="100%">
           <stop offset="0%" stopColor="#D4C4E8" />

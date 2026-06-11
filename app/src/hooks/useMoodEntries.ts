@@ -55,5 +55,18 @@ export function useMoodEntries(userId: string | undefined) {
     else break
   }
 
-  return { moodMap, loading, streakCount, saveEntry, refetch: fetch }
+  const deleteEntry = async (id: string) => {
+    await supabase.from('mood_entries').delete().eq('id', id)
+    await fetch()
+  }
+
+  const updateEntry = async (id: string, feeling: Feeling, note: string) => {
+    await supabase
+      .from('mood_entries')
+      .update({ feeling, note, updated_at: new Date().toISOString() })
+      .eq('id', id)
+    await fetch()
+  }
+
+  return { moodMap, loading, streakCount, saveEntry, deleteEntry, updateEntry, refetch: fetch }
 }

@@ -1,8 +1,10 @@
+import { useState } from 'react'
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { useAuth } from './hooks/useAuth'
 import { useProfile } from './hooks/useProfile'
 import AuthPage from './pages/AuthPage'
 import OnboardingPage from './pages/OnboardingPage'
+import WelcomePage from './pages/WelcomePage'
 import HomePage from './pages/HomePage'
 import OneThingPage from './pages/OneThingPage'
 import JournalPage from './pages/JournalPage'
@@ -13,6 +15,7 @@ import HappyMomentsPage from './pages/HappyMomentsPage'
 function AppRoutes() {
   const { user, loading: authLoading } = useAuth()
   const { profile, loading: profileLoading, refetch: refetchProfile } = useProfile(user?.id)
+  const [welcomeSeen, setWelcomeSeen] = useState(() => localStorage.getItem('joy_welcome_seen') === '1')
 
   if (authLoading || (user && profileLoading)) {
     return <div style={{ minHeight: '100dvh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--joy-bg)' }}>
@@ -37,6 +40,14 @@ function AppRoutes() {
     )
   }
 
+  if (!welcomeSeen) {
+    return (
+      <Routes>
+        <Route path="*" element={<WelcomePage onComplete={() => setWelcomeSeen(true)} />} />
+      </Routes>
+    )
+  }
+
   return (
     <Routes>
       <Route path="/" element={<HomePage />} />
@@ -44,6 +55,7 @@ function AppRoutes() {
       <Route path="/journal" element={<JournalPage />} />
       <Route path="/breathe" element={<BreathePage />} />
       <Route path="/happy-moments" element={<HappyMomentsPage />} />
+      <Route path="/welcome" element={<WelcomePage />} />
       <Route path="/settings" element={<SettingsPage />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

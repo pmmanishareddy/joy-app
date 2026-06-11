@@ -25,6 +25,7 @@ export default function JournalPage() {
     flushSave,
     changeWeek,
     jumpToDate,
+    deleteEntry: deleteJournalEntry,
   } = useJournal(user?.id)
 
   const [searchParams, setSearchParams] = useSearchParams()
@@ -97,6 +98,7 @@ export default function JournalPage() {
           autoSave={autoSave}
           flushSave={flushSave}
           prefillText={prefillText}
+          onDelete={deleteJournalEntry}
         />
         <DatePickerModal
           open={datePickerOpen}

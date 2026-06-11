@@ -4,6 +4,8 @@ import { useAuth } from '../hooks/useAuth'
 import { useHappyMoments } from '../hooks/useHappyMoments'
 import HomeBackground from '../components/home/HomeBackground'
 import OrchidLogo from '../components/ui/OrchidLogo'
+import ConfirmDialog from '../components/ui/ConfirmDialog'
+import BotanicalFooter from '../components/oneThing/BotanicalFooter'
 import styles from './HappyMomentsPage.module.css'
 
 const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
@@ -30,10 +32,11 @@ function formatTime(dateStr: string): string {
 export default function HappyMomentsPage() {
   const navigate = useNavigate()
   const { user } = useAuth()
-  const { moments, loading, addMoment } = useHappyMoments(user?.id)
+  const { moments, loading, addMoment, deleteMoment } = useHappyMoments(user?.id)
   const [editorOpen, setEditorOpen] = useState(false)
   const [text, setText] = useState('')
   const [saving, setSaving] = useState(false)
+  const [deleteId, setDeleteId] = useState<string | null>(null)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
 
   const todayStr = (() => {
@@ -94,10 +97,13 @@ export default function HappyMomentsPage() {
                   <span className={styles.momentDate}>{formatDateLabel(m.created_at, todayStr)}</span>
                   <span className={styles.momentTime}>{formatTime(m.created_at)}</span>
                 </div>
+                <button className={styles.momentDelete} onClick={() => setDeleteId(m.id)}>×</button>
               </div>
             ))}
           </div>
         )}
+
+        <BotanicalFooter visible={!loading} showAffirmation={false} />
 
         <div className={styles.fabWrap}>
           <button className={styles.fab} onClick={() => setEditorOpen(true)}>
@@ -131,6 +137,22 @@ export default function HappyMomentsPage() {
           </div>
         </div>
       )}
+
+      <ConfirmDialog
+        open={!!deleteId}
+        icon="🌻"
+        title="Delete this entry?"
+        message="This mood entry will be removed from your garden. This can't be undone."
+        confirmLabel="Delete"
+        cancelLabel="Keep it"
+        onConfirm={() => {
+          if (deleteId) {
+            deleteMoment(deleteId)
+            setDeleteId(null)
+          }
+        }}
+        onCancel={() => setDeleteId(null)}
+      />
     </div>
   )
 }

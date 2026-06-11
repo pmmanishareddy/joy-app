@@ -10,6 +10,7 @@ import FeelingSheet from '../components/mood/FeelingSheet'
 import DetailSheet from '../components/mood/DetailSheet'
 import FeatureCards from '../components/home/FeatureCards'
 import MicroToast from '../components/ui/MicroToast'
+import OrchidLogo from '../components/ui/OrchidLogo'
 import type { Feeling } from '../types/mood'
 import styles from './HomePage.module.css'
 
@@ -25,7 +26,7 @@ export default function HomePage() {
   const navigate = useNavigate()
   const { user } = useAuth()
   const { profile } = useProfile(user?.id)
-  const { moodMap, streakCount, saveEntry } = useMoodEntries(user?.id)
+  const { moodMap, streakCount, saveEntry, deleteEntry: deleteMoodEntry, updateEntry: updateMoodEntry } = useMoodEntries(user?.id)
   const { todayEntry: oneThingEntry, completedCount: oneThingCompleted } = useOneThing(user?.id)
 
   const [feelingOpen, setFeelingOpen] = useState(false)
@@ -65,7 +66,7 @@ export default function HomePage() {
         <div className={styles.topRow}>
           <div className={styles.greeting}>
             <h2>
-              I'm here, <span className={styles.name}>{profile?.name || 'friend'}</span>
+              I'm here, <span className={styles.name}>{profile?.name || 'friend'}</span> <OrchidLogo size={28} />
             </h2>
           </div>
           <button className={styles.settingsBtn} onClick={() => navigate('/settings')}>
@@ -92,6 +93,8 @@ export default function HomePage() {
         open={detailOpen}
         onClose={() => setDetailOpen(false)}
         entry={selectedDay ? moodMap[selectedDay] ?? null : null}
+        onDelete={deleteMoodEntry}
+        onUpdate={updateMoodEntry}
       />
       <MicroToast message={toast} onDone={clearToast} />
     </div>

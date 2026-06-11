@@ -87,3 +87,13 @@
   outline: none;
   border-color: var(--joy-primary);
 }
+
+@media (max-width: 380px) {
+  .feelingRow {
+    gap: 8px;
+  }
+  .dot {
+    width: 42px;
+    height: 42px;
+  }
+}

@@ -1,26 +1,49 @@
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
 .date {
   font-size: 18px;
   font-weight: 600;
   color: var(--joy-text);
-  margin-bottom: 12px;
 }
 
+.closeBtn {
+  background: none;
+  border: none;
+  font-size: 24px;
+  color: var(--joy-text-tertiary);
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 8px;
+  line-height: 1;
+  transition: all 150ms;
+}
+.closeBtn:hover {
+  background: var(--joy-primary-light);
+  color: var(--joy-text-secondary);
+}
+
+/* View mode */
 .feeling {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   margin-bottom: 12px;
 }
 
-.dot {
-  width: 24px;
-  height: 24px;
+.viewDot {
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
 }
 
-.feelingLabel {
-  font-size: 15px;
-  font-weight: 500;
+.viewLabel {
+  font-size: 16px;
+  font-weight: 600;
   color: var(--joy-text);
 }
 
@@ -29,4 +52,161 @@
   color: var(--joy-text-secondary);
   font-style: italic;
   margin-bottom: 16px;
+  line-height: 1.5;
+}
+
+/* Action buttons */
+.actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.editBtn,
+.deleteBtn {
+  flex: 1;
+  padding: 12px 0;
+  border-radius: var(--joy-radius-md);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 200ms;
+}
+
+.editBtn {
+  background: var(--joy-primary-light);
+  border: 1.5px solid rgba(142, 122, 181, 0.2);
+  color: var(--joy-primary);
+}
+.editBtn:hover {
+  background: #E8E0F2;
+  border-color: var(--joy-primary);
+}
+
+.deleteBtn {
+  background: var(--joy-error-bg);
+  border: 1.5px solid rgba(196, 115, 110, 0.2);
+  color: var(--joy-error);
+}
+.deleteBtn:hover {
+  border-color: var(--joy-error);
+}
+
+/* Edit mode */
+.editLabel {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--joy-text);
+  margin-bottom: 16px;
+}
+
+.feelingRow {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+.feelingCircle {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  background: none;
+  border: none;
+  padding: 0;
+}
+
+.dot {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  transition: transform 200ms var(--joy-ease), box-shadow 200ms var(--joy-ease);
+}
+
+.feelingCircle:hover .dot {
+  transform: scale(1.08);
+}
+
+.feelingCircle.selected .dot {
+  transform: scale(1.15);
+}
+
+.feelingLabel {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--joy-text-secondary);
+}
+
+.noteInput {
+  width: 100%;
+  padding: 12px 16px;
+  border: 1px solid var(--joy-card-border);
+  border-radius: var(--joy-radius-md);
+  background: var(--joy-input);
+  font-size: 14px;
+  color: var(--joy-text);
+  margin-bottom: 16px;
+}
+.noteInput::placeholder {
+  color: var(--joy-text-tertiary);
+}
+.noteInput:focus {
+  outline: none;
+  border-color: var(--joy-primary);
+}
+
+.editActions {
+  display: flex;
+  gap: 12px;
+}
+
+.cancelBtn,
+.saveBtn {
+  flex: 1;
+  padding: 12px 0;
+  border-radius: var(--joy-radius-md);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 200ms;
+}
+
+.cancelBtn {
+  background: none;
+  border: 1.5px solid var(--joy-card-border);
+  color: var(--joy-text-secondary);
+}
+.cancelBtn:hover {
+  border-color: var(--joy-text-tertiary);
+  color: var(--joy-text);
+}
+
+.saveBtn {
+  background: var(--joy-primary);
+  border: none;
+  color: #fff;
+}
+.saveBtn:hover {
+  background: var(--joy-primary-hover);
+}
+.saveBtn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+@media (max-width: 380px) {
+  .feelingRow {
+    gap: 8px;
+  }
+  .dot {
+    width: 38px;
+    height: 38px;
+  }
+  .feelingLabel {
+    font-size: 10px;
+  }
 }

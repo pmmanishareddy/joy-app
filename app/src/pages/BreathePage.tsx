@@ -10,6 +10,7 @@ import { useMoodEntries } from '../hooks/useMoodEntries'
 import { useAuth } from '../hooks/useAuth'
 import HomeBackground from '../components/home/HomeBackground'
 import OrchidLogo from '../components/ui/OrchidLogo'
+import BotanicalFooter from '../components/oneThing/BotanicalFooter'
 import styles from './BreathePage.module.css'
 
 type Screen = 'pick' | 'session' | 'complete'
@@ -468,21 +469,19 @@ export default function BreathePage() {
           )}
         </div>
 
-        <div className={styles.pickSubtitle}>Choose a technique</div>
-
-        {Object.entries(TECHNIQUES).map(([key, tech]) => (
-          <div
-            key={key}
-            className={`${styles.techniqueCard} ${selectedTechnique === key ? styles.techniqueCardSelected : ''}`}
-            onClick={() => { setSelectedTechnique(key); startSession() }}
-          >
-            <div className={styles.tcTop}>
-              <span className={styles.tcName}>{tech.name}</span>
+        <div className={styles.techniqueGrid}>
+          {Object.entries(TECHNIQUES).map(([key, tech]) => (
+            <div
+              key={key}
+              className={styles.techniqueCard}
+              onClick={() => { setSelectedTechnique(key); startSession() }}
+            >
               <span className={styles.tcPattern}>{tech.pattern}</span>
+              <span className={styles.tcName}>{tech.name}</span>
+              <span className={styles.tcDesc}>{tech.desc}</span>
             </div>
-            <div className={styles.tcDesc}>{tech.desc}</div>
-          </div>
-        ))}
+          ))}
+        </div>
 
         <div className={styles.durationRow}>
           <span className={styles.durLabel}>Duration</span>
@@ -500,6 +499,8 @@ export default function BreathePage() {
         <div className={styles.disclaimer}>
           If you feel lightheaded, stop and breathe normally. Start slow and don't overdo it.
         </div>
+
+        <BotanicalFooter visible showAffirmation={false} />
         </div>
       </div>
 

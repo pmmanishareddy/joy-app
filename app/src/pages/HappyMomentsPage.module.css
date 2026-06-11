@@ -10,6 +10,9 @@
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-bottom: 80px;
 }
 
 .header {
@@ -68,7 +71,7 @@
   flex-direction: column;
   gap: 8px;
   flex: 1;
-  padding-bottom: 100px;
+  padding-bottom: 16px;
 }
 
 .momentCard {
@@ -106,6 +109,20 @@
 .momentTime {
   font-size: 10px;
   color: rgba(200, 190, 220, 0.3);
+}
+.momentDelete {
+  background: none;
+  border: none;
+  color: rgba(220, 100, 100, 0.4);
+  font-size: 18px;
+  cursor: pointer;
+  padding: 0 2px;
+  flex-shrink: 0;
+  line-height: 1;
+  transition: color 200ms;
+}
+.momentDelete:hover {
+  color: rgba(220, 100, 100, 0.8);
 }
 
 /* FAB */
@@ -229,4 +246,22 @@
 .editorSave:disabled {
   opacity: 0.4;
   cursor: default;
+}
+
+@media (max-width: 380px) {
+  .header {
+    padding: 52px 16px 12px;
+  }
+  .list {
+    padding: 16px 16px;
+    padding-bottom: 16px;
+  }
+  .momentCard {
+    padding: 12px 14px;
+    gap: 10px;
+  }
+  .editorCard {
+    padding: 18px 16px;
+    padding-bottom: max(18px, env(safe-area-inset-bottom));
+  }
 }

@@ -2,8 +2,10 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 0 24px 8px;
+  padding: 0 24px 4px;
   position: relative;
+  flex: 1;
+  min-height: 0;
 }
 
 .container::before {
@@ -12,8 +14,8 @@
   top: 50%;
   left: 50%;
   transform: translate(-50%, -55%);
-  width: 360px;
-  height: 360px;
+  width: min(360px, 90vw);
+  height: min(360px, 90vw);
   border-radius: 50%;
   background: radial-gradient(
     circle,
@@ -27,10 +29,18 @@
 }
 
 .icon {
-  width: 290px;
-  height: 290px;
+  width: 100%;
+  max-width: 290px;
+  flex: 1;
+  min-height: 0;
   position: relative;
   z-index: 1;
+  aspect-ratio: 1;
+}
+
+.icon svg {
+  width: 100%;
+  height: 100%;
 }
 
 .monthLabel {
@@ -38,19 +48,21 @@
   font-weight: 500;
   color: rgba(200, 190, 220, 0.6);
   text-align: center;
-  margin-top: 12px;
+  margin-top: 6px;
   letter-spacing: 0.3px;
+  flex-shrink: 0;
 }
 
 .streak {
   font-size: 13px;
   color: rgba(200, 190, 220, 0.7);
   text-align: center;
-  margin-top: 6px;
+  margin-top: 4px;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 4px;
+  flex-shrink: 0;
 }
 
 .streak.milestone {
@@ -59,7 +71,7 @@
 }
 
 .logMoodBtn {
-  margin-top: 14px;
+  margin-top: 8px;
   padding: 10px 28px;
   border: 1px solid rgba(200, 180, 230, 0.3);
   border-radius: 9999px;
@@ -71,6 +83,7 @@
   cursor: pointer;
   transition: all 200ms var(--joy-ease);
   letter-spacing: 0.2px;
+  flex-shrink: 0;
 }
 .logMoodBtn:hover {
   background: rgba(142, 122, 181, 0.28);

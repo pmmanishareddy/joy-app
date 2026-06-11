@@ -83,6 +83,17 @@
 }
 .savedVisible { opacity: 1; }
 
+.deleteBtn {
+  background: none;
+  border: none;
+  font-size: 16px;
+  cursor: pointer;
+  padding: 4px;
+  opacity: 0.4;
+  transition: opacity 200ms;
+}
+.deleteBtn:hover { opacity: 0.8; }
+
 /* Word input */
 .wordArea {
   position: relative;
@@ -310,4 +321,25 @@
 }
 .sticker:active {
   transform: scale(0.95);
+}
+
+@media (max-width: 380px) {
+  .topSection {
+    padding: 14px 16px 16px;
+  }
+  .wordInput {
+    font-size: 26px;
+  }
+  .writingArea {
+    padding: 16px 16px;
+  }
+  .editor {
+    font-size: 15px;
+  }
+  .toolbar {
+    padding: 8px 12px;
+  }
+  .stickerGrid {
+    grid-template-columns: repeat(7, 1fr);
+  }
 }

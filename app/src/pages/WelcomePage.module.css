@@ -1,0 +1,164 @@
+.page {
+  height: 100dvh;
+  position: relative;
+  overflow: hidden;
+}
+
+.content {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.skip {
+  position: absolute;
+  top: max(16px, env(safe-area-inset-top));
+  right: 20px;
+  background: none;
+  border: none;
+  color: rgba(200, 190, 220, 0.5);
+  font-size: 14px;
+  font-family: var(--joy-font);
+  cursor: pointer;
+  padding: 8px 12px;
+  z-index: 10;
+  transition: color 200ms;
+}
+.skip:hover {
+  color: rgba(200, 190, 220, 0.8);
+}
+
+.logoArea {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin-top: max(60px, calc(env(safe-area-inset-top) + 48px));
+  flex-shrink: 0;
+  animation: fadeUp 800ms ease both;
+}
+
+.appName {
+  font-family: var(--joy-font-display);
+  font-size: 36px;
+  font-weight: 400;
+  font-style: italic;
+  color: rgba(255, 255, 255, 0.9);
+  letter-spacing: 1px;
+}
+
+.lines {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 32px 32px 0;
+  max-width: 380px;
+  flex-shrink: 0;
+}
+
+.line {
+  font-family: var(--joy-font);
+  font-size: 15px;
+  font-weight: 400;
+  color: rgba(200, 190, 220, 0.75);
+  line-height: 1.7;
+  text-align: center;
+  opacity: 0;
+  animation: fadeUp 700ms ease forwards;
+}
+
+.accent {
+  color: rgba(230, 220, 245, 0.95);
+  font-weight: 600;
+}
+
+.line em {
+  font-style: italic;
+  color: rgba(230, 220, 245, 0.9);
+}
+
+.cta {
+  margin-top: 32px;
+  flex-shrink: 0;
+  opacity: 0;
+  animation: fadeUp 700ms ease forwards;
+}
+
+.beginBtn {
+  padding: 14px 48px;
+  border-radius: 28px;
+  border: 1px solid rgba(200, 180, 230, 0.3);
+  background: rgba(142, 122, 181, 0.25);
+  color: rgba(230, 220, 245, 0.95);
+  font-family: var(--joy-font);
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 250ms var(--joy-ease);
+  letter-spacing: 0.3px;
+}
+.beginBtn:hover {
+  background: rgba(142, 122, 181, 0.4);
+  border-color: rgba(200, 180, 230, 0.5);
+  transform: translateY(-1px);
+  box-shadow: 0 8px 24px rgba(142, 122, 181, 0.2);
+}
+.beginBtn:active {
+  transform: scale(0.97);
+}
+
+.footer {
+  margin-top: auto;
+  width: 100%;
+  flex-shrink: 0;
+  padding-top: 24px;
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 380px) {
+  .lines {
+    padding: 24px 24px 0;
+    gap: 16px;
+  }
+  .line {
+    font-size: 14px;
+  }
+  .appName {
+    font-size: 30px;
+  }
+  .logoArea {
+    margin-top: max(48px, calc(env(safe-area-inset-top) + 36px));
+  }
+}
+
+@media (max-height: 700px) {
+  .logoArea {
+    margin-top: max(40px, calc(env(safe-area-inset-top) + 24px));
+  }
+  .lines {
+    gap: 14px;
+    padding-top: 20px;
+  }
+  .line {
+    font-size: 13.5px;
+    line-height: 1.6;
+  }
+  .cta {
+    margin-top: 20px;
+  }
+}

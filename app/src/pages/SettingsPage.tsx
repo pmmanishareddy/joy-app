@@ -475,6 +475,12 @@ export default function SettingsPage() {
           </Button>
         </div>
 
+        <div className={styles.meetJoySection}>
+          <button className={styles.meetJoy} onClick={() => navigate('/welcome')}>
+            Meet Joy again
+          </button>
+        </div>
+
         <div className={styles.signOutSection}>
           <button className={styles.signOut} onClick={handleSignOut} disabled={signingOut}>
             {signingOut ? 'Signing out...' : 'Sign out'}

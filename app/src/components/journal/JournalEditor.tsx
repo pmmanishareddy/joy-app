@@ -2,6 +2,7 @@ import { useState, useRef, useEffect, useCallback } from 'react'
 import { JOURNAL_PROMPTS, JOURNAL_COLORS, JOURNAL_STICKERS } from '../../types/journal'
 import type { JournalEntry, JournalBlock } from '../../types/journal'
 import OrchidLogo from '../ui/OrchidLogo'
+import ConfirmDialog from '../ui/ConfirmDialog'
 import styles from './JournalEditor.module.css'
 
 const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
@@ -15,6 +16,7 @@ interface JournalEditorProps {
   autoSave: (date: string, word: string, content: JournalBlock[], plain: string, stickers: boolean) => void
   flushSave: (date: string, word: string, content: JournalBlock[], plain: string, stickers: boolean) => Promise<void>
   prefillText?: string | null
+  onDelete?: (id: string) => void
 }
 
 type PanelType = 'prompts' | 'colors' | 'stickers' | null
@@ -28,6 +30,7 @@ export default function JournalEditor({
   autoSave,
   flushSave,
   prefillText,
+  onDelete,
 }: JournalEditorProps) {
   const [word, setWord] = useState(entry?.word_of_day ?? '')
   const [activePanel, setActivePanel] = useState<PanelType>(null)
@@ -35,6 +38,7 @@ export default function JournalEditor({
   const [promptCat, setPromptCat] = useState('Wellness')
   const [stickerCat, setStickerCat] = useState('Feelings')
   const [saved, setSaved] = useState(false)
+  const [confirmDelete, setConfirmDelete] = useState(false)
   const editorRef = useRef<HTMLDivElement>(null)
   const savedTimer = useRef<ReturnType<typeof setTimeout>>()
 
@@ -214,6 +218,9 @@ export default function JournalEditor({
           <button className={styles.dateBtn} onClick={onDateClick}>{dateLabel}</button>
           <div className={styles.spacer} />
           <span className={`${styles.savedBadge} ${saved ? styles.savedVisible : ''}`}>&#10003; Saved</span>
+          {onDelete && entry && (
+            <button className={styles.deleteBtn} onClick={() => setConfirmDelete(true)}>🗑</button>
+          )}
           <OrchidLogo size={34} />
         </div>
 
@@ -302,6 +309,23 @@ export default function JournalEditor({
           </div>
         </div>
       )}
+
+      <ConfirmDialog
+        open={confirmDelete}
+        icon="🌻"
+        title="Delete this entry?"
+        message="This mood entry will be removed from your garden. This can't be undone."
+        confirmLabel="Delete"
+        cancelLabel="Keep it"
+        onConfirm={() => {
+          if (onDelete && entry) {
+            onDelete(entry.id)
+            setConfirmDelete(false)
+            onBack()
+          }
+        }}
+        onCancel={() => setConfirmDelete(false)}
+      />
     </div>
   )
 }

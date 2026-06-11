@@ -152,6 +152,25 @@
   padding: 24px 20px 0;
 }
 
+.meetJoySection {
+  padding: 20px 20px 0;
+  text-align: center;
+}
+.meetJoy {
+  background: none;
+  border: 1.5px solid var(--joy-primary);
+  color: var(--joy-primary);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 10px 24px;
+  border-radius: 20px;
+  transition: all 150ms;
+}
+.meetJoy:hover {
+  background: var(--joy-primary-light);
+}
+
 .signOutSection {
   padding: 20px 20px 8px;
   text-align: center;

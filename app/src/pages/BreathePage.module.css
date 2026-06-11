@@ -78,48 +78,49 @@
   color: rgba(230,220,245,0.95);
 }
 
-.pickSubtitle {
-  font-size: 14px;
-  color: rgba(200,190,220,0.5);
-  margin-bottom: 16px;
-  letter-spacing: 0.3px;
+.techniqueGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
 }
 
 .techniqueCard {
-  background: rgba(255,255,255,0.05);
-  border: 1px solid rgba(200,180,230,0.12);
+  background: rgba(255,255,255,0.06);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(200,180,230,0.15);
   border-radius: 16px;
-  padding: 18px 20px;
-  margin-bottom: 12px;
+  padding: 14px 14px;
   cursor: pointer;
   transition: all 250ms cubic-bezier(0.2,0,0,1);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.15), inset 0 1px 0 rgba(255,255,255,0.05);
 }
 .techniqueCard:hover {
-  background: rgba(255,255,255,0.09);
+  background: rgba(255,255,255,0.1);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.08);
+  border-color: rgba(200,180,230,0.25);
 }
-.techniqueCardSelected {
-  border-color: rgba(142,122,181,0.5);
-  background: rgba(142,122,181,0.15);
+.techniqueCard:active {
+  transform: scale(0.98);
 }
-.tcTop {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 6px;
+.tcPattern {
+  font-size: 24px;
+  font-weight: 300;
+  color: rgba(200,180,230,0.7);
+  letter-spacing: 1px;
 }
 .tcName {
-  font-size: 16px;
+  font-size: 14px;
   font-weight: 600;
   color: rgba(255,255,255,0.9);
 }
-.tcPattern {
-  font-size: 13px;
-  color: rgba(142,122,181,0.7);
-  font-weight: 500;
-}
 .tcDesc {
-  font-size: 13px;
-  color: rgba(200,190,220,0.5);
+  font-size: 11px;
+  color: rgba(200,190,220,0.6);
   line-height: 1.4;
 }
 
@@ -128,8 +129,7 @@
   align-items: center;
   justify-content: center;
   gap: 12px;
-  margin-top: 28px;
-  margin-bottom: 20px;
+  margin-top: 16px;
 }
 .durLabel {
   font-size: 13px;
@@ -160,8 +160,7 @@
   color: rgba(200,190,220,0.35);
   text-align: center;
   line-height: 1.5;
-  padding: 8px 20px 16px;
-  margin-top: 4px;
+  padding: 12px 20px 0;
 }
 
 /* ===== SESSION SCREEN ===== */
@@ -400,4 +399,40 @@
   font-size: 13px;
   cursor: pointer;
   padding: 8px 16px;
+}
+
+@media (max-width: 380px) {
+  .pickContent {
+    padding: 0 16px;
+  }
+  .techniqueCard {
+    padding: 12px 12px;
+  }
+  .tcPattern {
+    font-size: 20px;
+  }
+  .tcName {
+    font-size: 13px;
+  }
+  .flowerWrapper {
+    width: 220px;
+    height: 220px;
+  }
+  .flowerSvg {
+    width: 180px;
+    height: 180px;
+  }
+  .breathInstruction {
+    font-size: 24px;
+  }
+  .breathCounter {
+    font-size: 34px;
+  }
+  .sessionControls {
+    padding: 16px 16px;
+    padding-bottom: max(16px, env(safe-area-inset-bottom));
+  }
+  .completeTitle {
+    font-size: 22px;
+  }
 }

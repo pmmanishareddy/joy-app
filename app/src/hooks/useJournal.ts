@@ -135,6 +135,12 @@ export function useJournal(userId: string | undefined) {
     return `${months[s.getMonth()]} ${s.getDate()} – ${months[e.getMonth()]} ${e.getDate()}`
   })()
 
+  const deleteEntry = useCallback(async (id: string) => {
+    if (!userId) return
+    await supabase.from('journal_entries').delete().eq('id', id)
+    await fetchWeek()
+  }, [userId, fetchWeek])
+
   return {
     entries,
     weekLabel,
@@ -147,5 +153,6 @@ export function useJournal(userId: string | undefined) {
     flushSave,
     changeWeek,
     jumpToDate,
+    deleteEntry,
   }
 }
