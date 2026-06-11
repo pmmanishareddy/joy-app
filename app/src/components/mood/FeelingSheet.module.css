@@ -1,0 +1,89 @@
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.title {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--joy-text);
+}
+
+.close {
+  background: none;
+  border: none;
+  font-size: 24px;
+  color: var(--joy-text-tertiary);
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 8px;
+  line-height: 1;
+  transition: all 150ms;
+}
+.close:hover {
+  background: var(--joy-primary-light);
+  color: var(--joy-text-secondary);
+}
+
+.feelingRow {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+
+.feelingCircle {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  background: none;
+  border: none;
+  padding: 0;
+}
+
+.dot {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  transition: transform 200ms var(--joy-ease), box-shadow 200ms var(--joy-ease);
+}
+
+.feelingCircle:hover .dot {
+  transform: scale(1.08);
+}
+
+.feelingCircle.selected .dot {
+  transform: scale(1.15);
+}
+
+.label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--joy-text-secondary);
+}
+
+.noteInput {
+  width: 100%;
+  padding: 12px 16px;
+  border: 1px solid var(--joy-card-border);
+  border-radius: var(--joy-radius-md);
+  background: var(--joy-input);
+  font-size: 14px;
+  color: var(--joy-text);
+  margin-bottom: 16px;
+}
+
+.noteInput::placeholder {
+  color: var(--joy-text-tertiary);
+}
+
+.noteInput:focus {
+  outline: none;
+  border-color: var(--joy-primary);
+}

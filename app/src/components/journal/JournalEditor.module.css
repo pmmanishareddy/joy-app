@@ -1,0 +1,313 @@
+.page {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--joy-primary-light);
+}
+
+/* Top section with gradient */
+.topSection {
+  position: relative;
+  background: linear-gradient(170deg, #E2D8F0 0%, #EDE6F5 40%, #F0ECF6 100%);
+  padding: 14px 20px 20px;
+  overflow: hidden;
+}
+.topSection::before {
+  content: '';
+  position: absolute;
+  top: -20px;
+  right: -20px;
+  width: 120px;
+  height: 120px;
+  background: radial-gradient(circle, rgba(142,122,181,0.12) 0%, transparent 70%);
+  border-radius: 50%;
+}
+.topSection::after {
+  content: '';
+  position: absolute;
+  bottom: -30px;
+  left: -10px;
+  width: 80px;
+  height: 80px;
+  background: radial-gradient(circle, rgba(184,158,208,0.1) 0%, transparent 70%);
+  border-radius: 50%;
+}
+.decoLeft, .decoRight {
+  position: absolute;
+  bottom: 8px;
+  opacity: 0.25;
+  z-index: 0;
+}
+.decoLeft { left: 12px; }
+.decoRight { right: 12px; }
+
+.topNav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 16px;
+  position: relative;
+  z-index: 1;
+}
+.back {
+  background: none;
+  border: none;
+  color: var(--joy-primary);
+  font-size: 20px;
+  cursor: pointer;
+  padding: 4px 6px;
+}
+.dateBtn {
+  background: rgba(255,255,255,0.6);
+  border: 1px solid rgba(142,122,181,0.15);
+  color: var(--joy-primary);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 5px 14px;
+  border-radius: 20px;
+  cursor: pointer;
+  transition: all 200ms;
+  backdrop-filter: blur(8px);
+}
+.dateBtn:hover { background: rgba(255,255,255,0.8); }
+.spacer { flex: 1; }
+.savedBadge {
+  font-size: 11px;
+  color: var(--joy-success);
+  font-weight: 600;
+  opacity: 0;
+  transition: opacity 300ms;
+  background: rgba(255,255,255,0.5);
+  padding: 3px 10px;
+  border-radius: 12px;
+}
+.savedVisible { opacity: 1; }
+
+/* Word input */
+.wordArea {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+}
+.wordInput {
+  width: 100%;
+  border: none;
+  outline: none;
+  font-family: 'Dancing Script', cursive;
+  font-size: 32px;
+  font-weight: 600;
+  color: var(--joy-text);
+  background: transparent;
+  text-align: center;
+  padding: 0;
+}
+.wordInput::placeholder {
+  color: rgba(142,122,181,0.4);
+}
+.wordUnderline {
+  width: 50px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--joy-primary), transparent);
+  opacity: 0.4;
+  margin: 6px auto 0;
+  border-radius: 1px;
+}
+
+/* Writing area */
+.writingArea {
+  flex: 1;
+  padding: 20px 24px;
+  overflow-y: auto;
+}
+.editor {
+  min-height: 300px;
+  outline: none;
+  font-family: var(--joy-font);
+  font-size: 16px;
+  line-height: 1.8;
+  color: var(--joy-text);
+  cursor: text;
+}
+.editor:empty::before {
+  content: attr(data-placeholder);
+  color: var(--joy-text-disabled);
+  pointer-events: none;
+}
+.promptText {
+  color: var(--joy-primary);
+  font-style: italic;
+  font-weight: 500;
+  display: block;
+  margin: 12px 0 4px;
+}
+.stickerInline {
+  font-size: 24px;
+  vertical-align: middle;
+  margin: 0 2px;
+}
+
+/* Toolbar */
+.toolbar {
+  background: #fff;
+  border-top: 1px solid rgba(142,122,181,0.1);
+  padding: 8px 16px;
+  padding-bottom: max(8px, env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.toolBtn {
+  background: none;
+  border: none;
+  padding: 10px 14px;
+  border-radius: 12px;
+  cursor: pointer;
+  font-size: 14px;
+  color: var(--joy-text-secondary);
+  font-weight: 500;
+  transition: all 200ms;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.toolBtn:hover, .toolBtnActive {
+  background: var(--joy-primary-light);
+  color: var(--joy-primary);
+}
+.toolIcon { font-size: 18px; }
+.colorDot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid rgba(0,0,0,0.08);
+}
+
+/* Panels */
+.panel {
+  background: #fff;
+  border-top: 1px solid rgba(142,122,181,0.08);
+  padding: 12px 16px 16px;
+  max-height: 280px;
+  overflow-y: auto;
+  animation: panelSlide 250ms var(--joy-ease);
+}
+.panelCollapse {
+  background: none;
+  border: none;
+  font-size: 18px;
+  color: var(--joy-text-tertiary);
+  cursor: pointer;
+  padding: 6px 10px;
+  border-radius: 8px;
+  transition: all 200ms;
+  line-height: 1;
+  margin-left: auto;
+}
+.panelCollapse:hover {
+  color: var(--joy-primary);
+  background: var(--joy-primary-light);
+}
+@keyframes panelSlide {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.panelCats {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+.catBtn {
+  flex-shrink: 0;
+  padding: 6px 16px;
+  border-radius: 20px;
+  border: 1.5px solid rgba(142,122,181,0.2);
+  background: none;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--joy-text-secondary);
+  cursor: pointer;
+  transition: all 200ms;
+}
+.catBtn:hover {
+  border-color: var(--joy-primary);
+  color: var(--joy-primary);
+}
+.catBtnActive {
+  background: var(--joy-primary);
+  border-color: var(--joy-primary);
+  color: #fff;
+}
+.catBtnActive:hover {
+  background: var(--joy-primary-hover);
+  border-color: var(--joy-primary-hover);
+  color: #fff;
+}
+
+/* Prompts */
+.promptList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.promptItem {
+  padding: 12px 16px;
+  background: var(--joy-primary-light);
+  border-radius: 12px;
+  font-size: 14px;
+  color: var(--joy-text);
+  cursor: pointer;
+  transition: all 200ms;
+  line-height: 1.4;
+  border: 1.5px solid transparent;
+}
+.promptItem:hover {
+  border-color: var(--joy-primary);
+  background: #E8E0F2;
+}
+
+/* Colors */
+.colorGrid {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 8px 0;
+}
+.colorSwatch {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 3px solid transparent;
+  cursor: pointer;
+  transition: all 200ms;
+}
+.colorSwatch:hover { transform: scale(1.12); }
+.colorSwatchActive {
+  border-color: var(--joy-primary);
+  box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--joy-primary);
+}
+
+/* Stickers */
+.stickerGrid {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 4px;
+}
+.sticker {
+  font-size: 28px;
+  padding: 8px 4px;
+  text-align: center;
+  cursor: pointer;
+  border-radius: 10px;
+  transition: all 150ms;
+  line-height: 1;
+}
+.sticker:hover {
+  background: var(--joy-primary-light);
+  transform: scale(1.15);
+}
+.sticker:active {
+  transform: scale(0.95);
+}

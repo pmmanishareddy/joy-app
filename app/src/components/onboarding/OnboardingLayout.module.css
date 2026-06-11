@@ -1,0 +1,43 @@
+.page {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--joy-bg);
+}
+
+.topBar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: var(--joy-space-md) var(--joy-edge);
+  padding-top: max(var(--joy-space-md), env(safe-area-inset-top));
+}
+
+.backBtn {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--joy-text-secondary);
+  border-radius: var(--joy-radius-sm);
+  transition: background var(--joy-duration-quick) var(--joy-ease);
+}
+
+.backBtn:hover {
+  background: var(--joy-bg-secondary);
+}
+
+.progressWrapper {
+  flex: 1;
+}
+
+.content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 0 var(--joy-edge);
+  padding-bottom: var(--joy-space-md);
+  overflow-y: auto;
+}

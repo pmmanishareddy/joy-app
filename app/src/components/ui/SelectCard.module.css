@@ -1,0 +1,44 @@
+.card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 16px;
+  border-radius: var(--joy-radius-lg);
+  background: var(--joy-card);
+  border: 1.5px solid transparent;
+  text-align: left;
+  transition: all 200ms var(--joy-ease);
+  cursor: pointer;
+}
+
+.card:hover {
+  background: var(--joy-input);
+}
+
+.selected {
+  background: var(--joy-primary-light);
+  border-color: var(--joy-primary);
+}
+
+.icon {
+  font-size: 24px;
+  flex-shrink: 0;
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.label {
+  font-size: 15px;
+  color: var(--joy-text);
+  font-weight: 500;
+}
+
+.subtitle {
+  font-size: 13px;
+  color: var(--joy-text-secondary);
+}

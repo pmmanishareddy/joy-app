@@ -1,0 +1,176 @@
+.page {
+  min-height: 100dvh;
+  background: var(--joy-bg);
+  display: flex;
+  flex-direction: column;
+}
+
+.loader {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.spinner {
+  width: 32px;
+  height: 32px;
+  border: 3px solid var(--joy-primary-light);
+  border-top-color: var(--joy-primary);
+  border-radius: 50%;
+  animation: spin 0.6s linear infinite;
+}
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  padding: 14px 20px;
+  gap: 12px;
+  border-bottom: 1px solid var(--joy-card-border);
+  background: var(--joy-bg);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.back {
+  background: none;
+  border: none;
+  color: var(--joy-primary);
+  font-size: 20px;
+  cursor: pointer;
+  padding: 4px 6px;
+}
+.title {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--joy-text);
+  flex: 1;
+}
+.headerRight {
+  display: flex;
+  align-items: center;
+}
+.savedBadge {
+  font-size: 12px;
+  color: var(--joy-success);
+  font-weight: 600;
+  background: rgba(107, 168, 138, 0.1);
+  padding: 3px 10px;
+  border-radius: 12px;
+  animation: fadeIn 200ms ease;
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.content {
+  flex: 1;
+  overflow-y: auto;
+  padding-bottom: max(24px, env(safe-area-inset-bottom));
+}
+
+/* Accordion sections */
+.sectionHeader {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 16px 20px;
+  background: none;
+  border: none;
+  border-bottom: 1px solid var(--joy-card-border);
+  cursor: pointer;
+  transition: background 150ms;
+  text-align: left;
+}
+.sectionHeader:hover {
+  background: var(--joy-primary-light);
+}
+.sectionTitle {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--joy-text);
+}
+.sectionSummary {
+  flex: 1;
+  font-size: 13px;
+  color: var(--joy-text-tertiary);
+  text-align: right;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-left: 8px;
+}
+.chevron {
+  font-size: 12px;
+  color: var(--joy-text-tertiary);
+  flex-shrink: 0;
+  margin-left: 4px;
+}
+
+.sectionBody {
+  padding: 12px 20px 20px;
+  border-bottom: 1px solid var(--joy-card-border);
+  animation: slideDown 200ms ease;
+}
+@keyframes slideDown {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.field {
+  margin-top: 16px;
+}
+.field:first-child {
+  margin-top: 0;
+}
+
+.label {
+  display: block;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--joy-text-secondary);
+  margin-bottom: 8px;
+}
+
+.chipGrid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.cardStack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.actions {
+  padding: 24px 20px 0;
+}
+
+.signOutSection {
+  padding: 20px 20px 8px;
+  text-align: center;
+}
+.signOut {
+  background: none;
+  border: none;
+  color: var(--joy-error);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  padding: 10px 20px;
+  border-radius: 8px;
+  transition: background 150ms;
+}
+.signOut:hover {
+  background: var(--joy-error-bg);
+}
+.signOut:disabled {
+  opacity: 0.5;
+  cursor: default;
+}

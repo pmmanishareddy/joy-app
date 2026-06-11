@@ -1,0 +1,3761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Joy — Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --joy-primary: #8E7AB5;
+  --joy-primary-hover: #7D69A4;
+  --joy-primary-light: #F0ECF6;
+  --joy-bg: #FAF8F5;
+  --joy-bg-secondary: #F2EDE8;
+  --joy-bg-tertiary: #EAE4DD;
+  --joy-text: #2D2D2D;
+  --joy-text-secondary: #5C5C5C;
+  --joy-text-tertiary: #8A8A8A;
+  --joy-text-disabled: #B0B0B0;
+  --joy-card: #FFFFFF;
+  --joy-card-border: #E8E2DC;
+  --joy-card-shadow: 0 1px 3px rgba(0,0,0,0.04), 0 1px 2px rgba(0,0,0,0.02);
+  --joy-input: #F7F3EF;
+  --joy-happy: #F0C75E;
+  --joy-sad: #B088C8;
+  --joy-neutral: #E8A0BF;
+  --joy-angry: #E07272;
+  --joy-stressed: #E8945A;
+  --joy-anxious: #7BA4CF;
+  --joy-empty: #E0DBD5;
+  --joy-success: #6BA88A;
+  --joy-error: #C4736E;
+  --joy-font: 'Nunito Sans', system-ui, sans-serif;
+  --joy-ease: cubic-bezier(0.2, 0, 0, 1);
+  --joy-ease-emphasized: cubic-bezier(0.2, 0, 0, 1.2);
+  --joy-ease-decelerate: cubic-bezier(0.0, 0, 0.2, 1);
+  --joy-ease-breathing: cubic-bezier(0.45, 0, 0.55, 1);
+  --joy-ease-exit: cubic-bezier(0.4, 0, 1, 1);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: var(--joy-font);
+  background: var(--joy-bg);
+  min-height: 100vh;
+  color: var(--joy-text);
+}
+
+.phone-frame {
+  width: 100%;
+  max-width: 480px;
+  height: 100vh;
+  margin: 0 auto;
+  background: var(--joy-bg);
+  overflow: hidden;
+  position: relative;
+}
+
+.screen {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: var(--joy-bg);
+  display: none;
+  flex-direction: column;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+}
+.input-error {
+  border-color: var(--joy-error) !important;
+}
+.error-msg {
+  font-size: 13px;
+  color: var(--joy-error);
+  background: #F9EFEE;
+  border-radius: 8px;
+  padding: 6px 12px;
+  margin-top: 6px;
+  display: none;
+}
+.screen.active {
+  display: flex;
+}
+.screen.entering-forward {
+  display: flex;
+  animation: slideInRight 450ms var(--joy-ease-emphasized) forwards;
+}
+.screen.leaving-forward {
+  display: flex;
+  animation: slideOutLeft 450ms var(--joy-ease-emphasized) forwards;
+}
+.screen.entering-back {
+  display: flex;
+  animation: slideInLeft 350ms var(--joy-ease-decelerate) forwards;
+}
+.screen.leaving-back {
+  display: flex;
+  animation: slideOutRight 350ms var(--joy-ease-decelerate) forwards;
+}
+.screen.fade-in {
+  display: flex;
+  animation: fadeIn 600ms var(--joy-ease-decelerate) forwards;
+}
+
+@keyframes slideInRight {
+  from { transform: translateX(100%); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+@keyframes slideOutLeft {
+  from { transform: translateX(0); opacity: 1; }
+  to { transform: translateX(-100%); opacity: 0; }
+}
+@keyframes slideInLeft {
+  from { transform: translateX(-100%); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+@keyframes slideOutRight {
+  from { transform: translateX(0); opacity: 1; }
+  to { transform: translateX(100%); opacity: 0; }
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Status bars removed — webapp, not mobile shell */
+
+/* ============ PROGRESS BAR ============ */
+.progress-bar-container {
+  padding: 0 24px;
+  flex-shrink: 0;
+}
+.progress-bar-track {
+  width: 100%;
+  height: 4px;
+  background: var(--joy-card-border);
+  border-radius: 9999px;
+  overflow: hidden;
+}
+.progress-bar-fill {
+  height: 100%;
+  background: var(--joy-primary);
+  border-radius: 9999px;
+  transition: width 450ms var(--joy-ease-emphasized);
+}
+
+/* ============ ONBOARDING HEADER ============ */
+.onboarding-header {
+  padding: 16px 24px 0;
+  flex-shrink: 0;
+}
+.back-btn {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: none;
+  cursor: pointer;
+  color: var(--joy-text-secondary);
+  font-size: 20px;
+  margin-left: -8px;
+  border-radius: 50%;
+  transition: background 180ms var(--joy-ease);
+}
+.back-btn:hover { background: var(--joy-bg-secondary); }
+
+.screen-title {
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--joy-text);
+  padding: 24px 24px 0;
+}
+.screen-subtitle {
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.6;
+  color: var(--joy-text-secondary);
+  padding: 8px 24px 0;
+}
+
+/* ============ CONTENT ============ */
+.screen-content {
+  flex: 1;
+  padding: 24px;
+  overflow-y: auto;
+}
+
+/* ============ BUTTONS ============ */
+.btn-primary {
+  width: 100%;
+  height: 48px;
+  background: var(--joy-primary);
+  color: #FFFFFF;
+  border: none;
+  border-radius: 12px;
+  font-family: var(--joy-font);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 180ms var(--joy-ease), transform 200ms var(--joy-ease);
+}
+.btn-primary:hover { background: var(--joy-primary-hover); }
+.btn-primary:active { transform: scale(0.98); }
+.btn-primary:disabled {
+  background: var(--joy-text-disabled);
+  cursor: not-allowed;
+}
+
+.btn-secondary {
+  height: 48px;
+  padding: 0 32px;
+  background: transparent;
+  color: var(--joy-primary);
+  border: 1.5px solid var(--joy-primary);
+  border-radius: 12px;
+  font-family: var(--joy-font);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 180ms var(--joy-ease), transform 200ms var(--joy-ease);
+}
+.btn-secondary:hover { background: var(--joy-primary-light); }
+.btn-secondary:active { transform: scale(0.98); }
+
+.btn-text {
+  background: none;
+  border: none;
+  color: var(--joy-primary);
+  font-family: var(--joy-font);
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.btn-text:hover { text-decoration: underline; }
+
+.btn-bottom {
+  padding: 16px 24px 40px;
+  flex-shrink: 0;
+}
+
+/* ============ INPUTS ============ */
+.input-field {
+  width: 100%;
+  height: 48px;
+  background: var(--joy-input);
+  border: 1.5px solid var(--joy-card-border);
+  border-radius: 12px;
+  padding: 12px 16px;
+  font-family: var(--joy-font);
+  font-size: 15px;
+  color: var(--joy-text);
+  outline: none;
+  transition: border-color 200ms var(--joy-ease);
+}
+.input-field::placeholder { color: var(--joy-text-tertiary); }
+.input-field:focus { border-color: var(--joy-primary); }
+
+/* ============ CHIPS ============ */
+.chip-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.chip {
+  height: 40px;
+  padding: 8px 16px;
+  background: var(--joy-input);
+  border: 1px solid var(--joy-card-border);
+  border-radius: 9999px;
+  font-family: var(--joy-font);
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--joy-text-secondary);
+  cursor: pointer;
+  transition: all 200ms var(--joy-ease);
+  user-select: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.chip:hover { border-color: var(--joy-text-tertiary); }
+.chip.selected {
+  background: var(--joy-primary-light);
+  border: 1.5px solid var(--joy-primary);
+  color: var(--joy-primary);
+  font-weight: 500;
+}
+.chip.dimmed {
+  opacity: 0.5;
+  pointer-events: none;
+}
+.chip.trigger-selected {
+  background: var(--joy-bg-secondary);
+  border: 1.5px solid var(--joy-text-secondary);
+  color: var(--joy-text);
+  font-weight: 500;
+}
+.chip-icon { font-size: 18px; }
+.chip-stagger {
+  opacity: 0;
+  transform: translateY(8px);
+  animation: chipAppear 300ms var(--joy-ease-decelerate) forwards;
+}
+@keyframes chipAppear {
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ============ CARDS ============ */
+.card-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.card {
+  background: var(--joy-card);
+  border-radius: 16px;
+  padding: 16px;
+  box-shadow: var(--joy-card-shadow);
+  cursor: pointer;
+  transition: all 200ms var(--joy-ease);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  position: relative;
+}
+.card:hover { box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+.card.selected {
+  background: var(--joy-primary-light);
+  border: 2px solid var(--joy-primary);
+}
+.card .card-icon { font-size: 36px; }
+.card .card-label {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--joy-text);
+  line-height: 1.4;
+}
+.card .card-check {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 20px;
+  height: 20px;
+  background: var(--joy-primary);
+  border-radius: 50%;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 12px;
+}
+.card.selected .card-check { display: flex; }
+
+/* STACKED CARDS */
+.stacked-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.stacked-card {
+  background: var(--joy-card);
+  border-radius: 12px;
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  transition: all 200ms var(--joy-ease);
+  box-shadow: var(--joy-card-shadow);
+}
+.stacked-card:hover { box-shadow: 0 2px 6px rgba(0,0,0,0.06); }
+.stacked-card.selected {
+  background: var(--joy-primary-light);
+  border-left: 3px solid var(--joy-primary);
+}
+.stacked-card .sc-icon { font-size: 28px; flex-shrink: 0; }
+.stacked-card .sc-text {
+  font-size: 15px;
+  color: var(--joy-text);
+  line-height: 1.4;
+}
+.stacked-card .sc-sub {
+  font-size: 13px;
+  color: var(--joy-text-secondary);
+}
+
+/* ============ SCROLL WHEEL (AGE) ============ */
+.age-picker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 8px 0;
+}
+.age-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1.5px solid var(--joy-card-border);
+  background: var(--joy-card);
+  font-size: 20px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--joy-text-secondary);
+  transition: all 180ms var(--joy-ease);
+}
+.age-btn:hover { border-color: var(--joy-primary); color: var(--joy-primary); }
+.age-display {
+  font-size: 32px;
+  font-weight: 700;
+  color: var(--joy-text);
+  min-width: 56px;
+  text-align: center;
+}
+
+/* ============ DAY CHIPS (multi-select days) ============ */
+.day-chips {
+  display: flex;
+  gap: 6px;
+}
+.day-chip {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--joy-input);
+  border: 1px solid var(--joy-card-border);
+  font-family: var(--joy-font);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--joy-text-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 200ms var(--joy-ease);
+}
+.day-chip.selected {
+  background: var(--joy-primary-light);
+  border-color: var(--joy-primary);
+  color: var(--joy-primary);
+}
+
+/* ============ DIVIDER ============ */
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 0;
+}
+.divider-line {
+  flex: 1;
+  height: 1px;
+  background: var(--joy-card-border);
+}
+.divider-text {
+  font-size: 13px;
+  color: var(--joy-text-tertiary);
+}
+
+/* ============ AUTH SCREEN ============ */
+.auth-logo {
+  text-align: center;
+  margin: 16px 0 8px;
+}
+.auth-logo svg {
+  width: 72px;
+  height: 72px;
+}
+.auth-title {
+  font-size: 26px;
+  font-weight: 700;
+  text-align: center;
+  color: var(--joy-text);
+  line-height: 1.35;
+}
+.auth-subtitle {
+  font-size: 15px;
+  text-align: center;
+  color: var(--joy-text-secondary);
+  line-height: 1.6;
+  margin-top: 8px;
+}
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 0 24px;
+  margin-top: 24px;
+}
+.google-btn {
+  width: 100%;
+  height: 48px;
+  background: var(--joy-card);
+  border: 1.5px solid var(--joy-card-border);
+  border-radius: 12px;
+  font-family: var(--joy-font);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--joy-text);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  transition: background 180ms var(--joy-ease);
+}
+.google-btn:hover { background: var(--joy-bg-secondary); }
+.auth-footer {
+  text-align: center;
+  padding: 24px;
+}
+.auth-footer span { color: var(--joy-text-secondary); font-size: 13px; }
+
+/* ============ WELCOME SCREEN ============ */
+.welcome-illustration {
+  width: 200px;
+  height: 200px;
+  margin: 24px auto 32px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--joy-primary-light), #F2EDE8, #EDE8F4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 80px;
+}
+.welcome-title {
+  font-size: 32px;
+  font-weight: 700;
+  text-align: center;
+  color: var(--joy-text);
+  letter-spacing: -0.5px;
+  line-height: 1.3;
+}
+.welcome-sub {
+  font-size: 17px;
+  text-align: center;
+  color: var(--joy-text-secondary);
+  line-height: 1.6;
+  max-width: 280px;
+  margin: 12px auto 0;
+}
+
+/* ============ TRANSITION SCREEN ============ */
+.transition-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 64px 24px;
+  text-align: center;
+}
+.transition-title {
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--joy-text);
+  line-height: 1.35;
+  letter-spacing: -0.3px;
+}
+.transition-sub {
+  font-size: 17px;
+  color: var(--joy-text-secondary);
+  line-height: 1.6;
+  max-width: 300px;
+  margin: 16px 0 32px;
+}
+
+/* ============ ICON PICKER ============ */
+.icon-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.icon-cell {
+  width: 100%;
+  aspect-ratio: 1;
+  background: var(--joy-card);
+  border-radius: 16px;
+  box-shadow: var(--joy-card-shadow);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: all 200ms var(--joy-ease);
+  border: 2px solid transparent;
+}
+.icon-cell:hover { box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+.icon-cell.selected {
+  background: var(--joy-primary-light);
+  border-color: var(--joy-primary);
+}
+.icon-cell .icon-emoji { font-size: 56px; transition: transform 600ms var(--joy-ease-breathing); }
+.icon-cell.selected .icon-emoji { transform: scale(1.1); }
+.icon-cell .icon-label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--joy-text-secondary);
+  letter-spacing: 0.3px;
+}
+
+/* ============ DISCLAIMER ============ */
+.disclaimer-icon {
+  font-size: 120px;
+  text-align: center;
+  margin: 16px 0;
+}
+.disclaimer-title {
+  font-size: 26px;
+  font-weight: 700;
+  text-align: center;
+  color: var(--joy-text);
+}
+.disclaimer-text {
+  font-size: 13px;
+  color: var(--joy-text-secondary);
+  text-align: center;
+  line-height: 1.6;
+  max-width: 300px;
+  margin: 16px auto;
+}
+.crisis-links {
+  text-align: center;
+  margin: 8px 0 16px;
+}
+.crisis-links a {
+  color: var(--joy-primary);
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+  margin: 0 8px;
+}
+.crisis-links a:hover { text-decoration: underline; }
+.checkbox-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 0 24px;
+  margin: 16px 0;
+}
+.checkbox {
+  width: 22px;
+  height: 22px;
+  border: 1.5px solid var(--joy-card-border);
+  border-radius: 6px;
+  flex-shrink: 0;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 200ms var(--joy-ease);
+  margin-top: 2px;
+}
+.checkbox.checked {
+  background: var(--joy-primary);
+  border-color: var(--joy-primary);
+  color: #fff;
+}
+.checkbox-label {
+  font-size: 13px;
+  color: var(--joy-text-secondary);
+  line-height: 1.5;
+  cursor: pointer;
+}
+
+/* ============ HOME SCREEN ============ */
+.home-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  transition: background 2000ms ease;
+}
+/* Animated mesh gradient base */
+.home-bg.morning, .home-bg.afternoon, .home-bg.evening {
+  background: #1A1228;
+}
+.home-bg.night {
+  background: #110E1E;
+}
+
+/* Grain texture overlay */
+.home-grain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+  opacity: 0.35;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 180px 180px;
+}
+
+/* Orbs — vivid, large, overlapping, color-bleeding */
+.home-orb {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  filter: blur(80px);
+}
+.home-orb-1 {
+  width: 420px; height: 420px;
+  top: -120px; left: -80px;
+  background: radial-gradient(circle, rgba(130,80,200,0.7) 0%, rgba(100,50,180,0.3) 40%, transparent 70%);
+  animation: orbMove1 20s ease-in-out infinite alternate;
+}
+.home-orb-2 {
+  width: 380px; height: 380px;
+  bottom: -60px; right: -100px;
+  background: radial-gradient(circle, rgba(190,100,170,0.6) 0%, rgba(160,70,150,0.25) 40%, transparent 70%);
+  animation: orbMove2 25s ease-in-out infinite alternate;
+}
+.home-orb-3 {
+  width: 300px; height: 300px;
+  top: 30%; left: 50%;
+  transform: translateX(-50%);
+  background: radial-gradient(circle, rgba(100,60,180,0.5) 0%, rgba(80,40,160,0.2) 40%, transparent 70%);
+  animation: orbMove3 18s ease-in-out infinite alternate;
+}
+.home-orb-4 {
+  width: 260px; height: 260px;
+  top: 10%; right: -40px;
+  background: radial-gradient(circle, rgba(200,140,220,0.45) 0%, rgba(170,110,200,0.15) 45%, transparent 70%);
+  animation: orbMove4 22s ease-in-out infinite alternate;
+}
+.home-orb-5 {
+  width: 200px; height: 200px;
+  bottom: 25%; left: -30px;
+  background: radial-gradient(circle, rgba(140,100,210,0.4) 0%, rgba(110,70,190,0.15) 45%, transparent 70%);
+  animation: orbMove5 16s ease-in-out infinite alternate;
+}
+/* Warm accent orb */
+.home-orb-6 {
+  width: 180px; height: 180px;
+  top: 50%; right: 10%;
+  background: radial-gradient(circle, rgba(232,199,110,0.2) 0%, rgba(212,163,115,0.08) 50%, transparent 70%);
+  filter: blur(60px);
+  animation: orbMove6 28s ease-in-out infinite alternate;
+}
+
+@keyframes orbMove1 {
+  0% { transform: translate(0, 0) scale(1); }
+  33% { transform: translate(60px, 40px) scale(1.1); }
+  66% { transform: translate(20px, 80px) scale(0.95); }
+  100% { transform: translate(-30px, 50px) scale(1.08); }
+}
+@keyframes orbMove2 {
+  0% { transform: translate(0, 0) scale(1); }
+  33% { transform: translate(-50px, -30px) scale(1.15); }
+  66% { transform: translate(-80px, 20px) scale(0.9); }
+  100% { transform: translate(-40px, -60px) scale(1.05); }
+}
+@keyframes orbMove3 {
+  0% { transform: translateX(-50%) translate(0, 0) scale(1); }
+  50% { transform: translateX(-50%) translate(40px, -30px) scale(1.2); }
+  100% { transform: translateX(-50%) translate(-30px, 40px) scale(0.9); }
+}
+@keyframes orbMove4 {
+  0% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(-40px, 50px) scale(1.1); }
+  100% { transform: translate(20px, 30px) scale(0.95); }
+}
+@keyframes orbMove5 {
+  0% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(30px, -40px) scale(1.15); }
+  100% { transform: translate(-20px, 20px) scale(1.05); }
+}
+@keyframes orbMove6 {
+  0% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(-20px, -30px) scale(1.2); }
+  100% { transform: translate(15px, 25px) scale(0.9); }
+}
+
+/* ============ FLOATING PARTICLES ============ */
+.particles-container {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 2;
+}
+.particle {
+  position: absolute;
+  border-radius: 50%;
+  opacity: 0;
+  animation: particleFloat linear infinite;
+}
+@keyframes particleFloat {
+  0% { transform: translateY(0) translateX(0); opacity: 0; }
+  10% { opacity: 1; }
+  90% { opacity: 1; }
+  100% { transform: translateY(-110vh) translateX(var(--drift)); opacity: 0; }
+}
+.particle-shimmer {
+  position: absolute;
+  width: 3px; height: 3px;
+  border-radius: 50%;
+  opacity: 0;
+  animation: shimmerPulse ease-in-out infinite;
+}
+@keyframes shimmerPulse {
+  0%, 100% { opacity: 0; transform: scale(0.5); }
+  50% { opacity: 1; transform: scale(1.2); }
+}
+
+.home-content {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-bottom: 24px;
+}
+
+.home-greeting {
+  padding: 16px 24px 0;
+}
+.home-greeting h2 {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 32px;
+  font-weight: 400;
+  font-style: italic;
+  color: rgba(255,255,255,0.9);
+  line-height: 1.3;
+  letter-spacing: 0.2px;
+}
+.home-greeting h2 span.greeting-name {
+  font-weight: 600;
+  font-style: italic;
+  color: #E0D4F0;
+}
+
+.mood-garden-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 24px 8px;
+  position: relative;
+}
+/* ============ LIVING FLOWER ANIMATIONS ============ */
+.mood-garden-svg {
+  overflow: visible;
+  animation: flowerBreathe 8s var(--joy-ease-breathing) infinite;
+}
+@keyframes flowerBreathe {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.012); }
+}
+.petal-group {
+  transform-origin: 180px 180px;
+  animation: petalSway var(--sway-dur, 5s) var(--joy-ease-breathing) infinite;
+  animation-delay: var(--sway-delay, 0s);
+}
+@keyframes petalSway {
+  0%   { transform: rotate(var(--base-rot)) scale(1) translateY(0); }
+  25%  { transform: rotate(calc(var(--base-rot) + var(--sway-amt, 2deg))) scale(1.035) translateY(-1px); }
+  50%  { transform: rotate(var(--base-rot)) scale(1.01) translateY(0.5px); }
+  75%  { transform: rotate(calc(var(--base-rot) - var(--sway-amt, 1.5deg))) scale(0.975) translateY(-0.5px); }
+  100% { transform: rotate(var(--base-rot)) scale(1) translateY(0); }
+}
+.petal-path {
+  transition: fill-opacity 400ms ease;
+}
+.sunflower-center {
+  transform-origin: 180px 180px;
+  animation: centerPulse 5s var(--joy-ease-breathing) infinite;
+}
+@keyframes centerPulse {
+  0%, 100% { transform: scale(1); filter: brightness(1); }
+  40%      { transform: scale(1.05); filter: brightness(1.2); }
+  60%      { transform: scale(1.02); filter: brightness(1.1); }
+}
+.seed-group {
+  animation: seedShimmer 7s var(--joy-ease-breathing) infinite;
+}
+@keyframes seedShimmer {
+  0%, 100% { opacity: 1; }
+  40%      { opacity: 0.6; }
+  60%      { opacity: 0.85; }
+}
+.center-glow {
+  transform-origin: 180px 180px;
+  animation: glowPulse 6s var(--joy-ease-breathing) infinite;
+}
+@keyframes glowPulse {
+  0%, 100% { opacity: 0.3; transform: scale(1); }
+  50%      { opacity: 0.8; transform: scale(1.12); }
+}
+
+.mood-garden-container::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -55%);
+  width: 360px;
+  height: 360px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(180,150,80,0.12) 0%, rgba(142,122,181,0.15) 30%, rgba(130,80,200,0.06) 55%, transparent 75%);
+  filter: blur(30px);
+  pointer-events: none;
+}
+.mood-garden-icon {
+  width: 290px;
+  height: 290px;
+  position: relative;
+  z-index: 1;
+}
+
+/* ============ FEATURE CARDS ============ */
+.feature-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  padding: 0 24px;
+  margin-top: 4px;
+}
+.feature-card {
+  background: rgba(255,255,255,0.06);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(200,180,230,0.15);
+  border-radius: 16px;
+  padding: 18px 16px;
+  cursor: pointer;
+  transition: all 250ms var(--joy-ease);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.15), inset 0 1px 0 rgba(255,255,255,0.05);
+}
+.feature-card:hover {
+  background: rgba(255,255,255,0.1);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.08);
+  border-color: rgba(200,180,230,0.25);
+}
+.feature-card:active { transform: scale(0.98); }
+.fc-icon { font-size: 28px; }
+.fc-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: rgba(255,255,255,0.9);
+}
+.fc-desc {
+  font-size: 12px;
+  color: rgba(200,190,220,0.6);
+  line-height: 1.4;
+}
+
+.month-label {
+  font-size: 12px;
+  font-weight: 500;
+  color: rgba(200,190,220,0.6);
+  text-align: center;
+  margin-top: 12px;
+  letter-spacing: 0.3px;
+}
+.streak-counter {
+  font-size: 13px;
+  color: rgba(200,190,220,0.7);
+  text-align: center;
+  margin-top: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+.streak-counter.milestone { color: #A0D4B0; font-weight: 600; }
+
+.log-mood-btn {
+  margin-top: 14px;
+  padding: 10px 28px;
+  border: 1px solid rgba(200,180,230,0.3);
+  border-radius: 9999px;
+  background: rgba(142,122,181,0.15);
+  color: rgba(230,220,245,0.9);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 200ms var(--joy-ease);
+  letter-spacing: 0.2px;
+}
+.log-mood-btn:hover {
+  background: rgba(142,122,181,0.28);
+  border-color: rgba(200,180,230,0.5);
+}
+.log-mood-btn:active {
+  transform: scale(0.97);
+}
+
+/* ============ SUNFLOWER (SVG) ============ */
+.mood-garden-svg {
+  width: 100%;
+  height: 100%;
+}
+.petal-path {
+  cursor: pointer;
+  stroke: #5C5C5C;
+  stroke-width: 0.8;
+  transition: fill 800ms var(--joy-ease-emphasized), opacity 800ms var(--joy-ease-emphasized);
+}
+.petal-path:hover { filter: brightness(1.08); }
+.petal-path.today-pulse {
+  animation: svgPulse 2000ms var(--joy-ease-breathing) infinite;
+}
+@keyframes svgPulse {
+  0%, 100% { filter: drop-shadow(0 0 0 rgba(142,122,181,0)); }
+  50% { filter: drop-shadow(0 0 6px rgba(142,122,181,0.4)); }
+}
+.petal-text {
+  font-family: var(--joy-font);
+  font-weight: 600;
+  pointer-events: none;
+  user-select: none;
+}
+.petal-day-letter {
+  font-family: var(--joy-font);
+  font-weight: 400;
+  pointer-events: none;
+  user-select: none;
+}
+.petal-path.fill-animate {
+  animation: svgPetalFill 800ms var(--joy-ease-emphasized);
+}
+@keyframes svgPetalFill {
+  0% { opacity: 0.3; }
+  60% { opacity: 1.05; }
+  100% { opacity: 1; }
+}
+
+/* ============ BOTTOM SHEET ============ */
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.2);
+  display: none;
+  z-index: 10;
+  opacity: 0;
+  transition: opacity 300ms var(--joy-ease);
+}
+.sheet-backdrop.visible {
+  display: block;
+  opacity: 1;
+}
+.bottom-sheet {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translate(-50%, 100%);
+  width: 100%;
+  max-width: 480px;
+  background: var(--joy-card);
+  border-radius: 16px 16px 0 0;
+  padding: 8px 24px 40px;
+  z-index: 11;
+  transition: transform 400ms var(--joy-ease-emphasized);
+  box-shadow: 0 -4px 12px rgba(0,0,0,0.06);
+}
+.bottom-sheet.open {
+  transform: translate(-50%, 0);
+}
+.sheet-handle {
+  width: 36px;
+  height: 4px;
+  background: var(--joy-card-border);
+  border-radius: 9999px;
+  margin: 0 auto 16px;
+}
+.sheet-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--joy-text);
+  margin-bottom: 20px;
+}
+
+/* ============ FEELING CIRCLES ============ */
+.feeling-row {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+.feeling-circle {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+.feeling-dot {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  transition: transform 200ms var(--joy-ease), box-shadow 200ms var(--joy-ease);
+}
+.feeling-circle:hover .feeling-dot { transform: scale(1.08); }
+.feeling-circle.selected .feeling-dot {
+  transform: scale(1.15);
+}
+.feeling-label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--joy-text-secondary);
+}
+
+/* ============ DETAIL CARD ============ */
+.detail-date {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--joy-text);
+  margin-bottom: 12px;
+}
+.detail-feeling {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.detail-feeling-dot {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+}
+.detail-feeling-label {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--joy-text);
+}
+.detail-note {
+  font-size: 15px;
+  color: var(--joy-text-secondary);
+  font-style: italic;
+  margin-bottom: 12px;
+}
+.detail-happy {
+  font-size: 13px;
+  color: var(--joy-text-tertiary);
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+
+/* ============ HELPER TEXT ============ */
+.helper-text {
+  font-size: 13px;
+  color: var(--joy-text-tertiary);
+  line-height: 1.5;
+}
+.field-group {
+  margin-bottom: 16px;
+}
+.field-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--joy-text-secondary);
+  margin-bottom: 8px;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+}
+.inline-section {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--joy-card-border);
+}
+.section-question {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--joy-text);
+  margin-bottom: 12px;
+}
+
+/* ============ MICRO TOAST ============ */
+.micro-toast {
+  position: absolute;
+  bottom: 100px;
+  left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: var(--joy-text);
+  color: var(--joy-bg);
+  padding: 10px 20px;
+  border-radius: 9999px;
+  font-size: 13px;
+  font-weight: 500;
+  opacity: 0;
+  transition: all 400ms var(--joy-ease-decelerate);
+  z-index: 20;
+  white-space: nowrap;
+}
+.micro-toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ============ CELEBRATION ============ */
+@keyframes celebrationGlow {
+  0% { box-shadow: 0 0 0 0 rgba(232,199,110,0); }
+  50% { box-shadow: 0 0 40px 20px rgba(232,199,110,0.3); }
+  100% { box-shadow: 0 0 0 0 rgba(232,199,110,0); }
+}
+.celebrate { animation: celebrationGlow 1000ms var(--joy-ease-emphasized); }
+
+/* ============ ONE THING SCREEN ============ */
+#screen-one-thing {
+  background: #2A2240;
+}
+.ot-bg {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  z-index: 0;
+  background: linear-gradient(175deg, #2E2650 0%, #252040 50%, #201A38 100%);
+}
+
+.ot-content {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 0 24px 32px;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.ot-header {
+  display: flex;
+  align-items: center;
+  padding: 16px 0 8px;
+  flex-shrink: 0;
+}
+.ot-back {
+  background: none;
+  border: none;
+  color: #E0D4F0;
+  font-size: 24px;
+  cursor: pointer;
+  padding: 4px 8px 4px 0;
+  transition: color 200ms;
+}
+.ot-back:hover { color: #fff; }
+.ot-header-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #C8BDE0;
+  margin-left: 4px;
+}
+
+/* Spacer pushes content toward vertical center */
+.ot-center-push { flex: 1; min-height: 16px; max-height: 80px; }
+.ot-center-bottom { flex: 2; }
+
+.ot-prompt {
+  margin-bottom: 4px;
+}
+.ot-prompt h2 {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 30px;
+  font-weight: 400;
+  font-style: italic;
+  color: #fff;
+  line-height: 1.3;
+}
+.ot-prompt p {
+  font-size: 14px;
+  color: #B0A4CC;
+  margin-top: 8px;
+  line-height: 1.5;
+}
+
+/* Feeling chips row */
+.ot-feelings {
+  display: flex;
+  gap: 8px;
+  margin-top: 20px;
+  flex-wrap: wrap;
+}
+.ot-feeling-chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border-radius: 9999px;
+  border: 1px solid rgba(200,180,230,0.3);
+  background: rgba(255,255,255,0.08);
+  cursor: pointer;
+  transition: all 200ms var(--joy-ease);
+  font-family: var(--joy-font);
+  font-size: 13px;
+  font-weight: 500;
+  color: #D0C8E4;
+}
+.ot-feeling-chip:hover {
+  background: rgba(255,255,255,0.14);
+  border-color: rgba(200,180,230,0.45);
+}
+.ot-feeling-chip.active {
+  border-color: var(--joy-primary);
+  background: rgba(142,122,181,0.25);
+  color: #F0ECF6;
+  box-shadow: 0 0 12px rgba(142,122,181,0.15);
+}
+.ot-chip-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* Textarea */
+.ot-textarea {
+  margin-top: 16px;
+  width: 100%;
+  min-height: 140px;
+  padding: 18px;
+  border-radius: 16px;
+  border: 1px solid rgba(200,180,230,0.25);
+  background: rgba(255,255,255,0.06);
+  color: #F0ECF6;
+  font-family: var(--joy-font);
+  font-size: 15px;
+  line-height: 1.6;
+  resize: none;
+  transition: border-color 300ms, box-shadow 300ms;
+}
+.ot-textarea::placeholder {
+  color: rgba(180,170,210,0.45);
+}
+.ot-textarea:focus {
+  outline: none;
+  border-color: var(--joy-primary);
+  box-shadow: 0 0 20px rgba(142,122,181,0.12);
+}
+.ot-char-count {
+  font-size: 11px;
+  color: rgba(180,170,210,0.45);
+  text-align: right;
+  margin-top: 6px;
+}
+.ot-char-count.near { color: var(--joy-stressed); }
+
+.ot-submit-btn {
+  margin-top: 24px;
+  width: 100%;
+  padding: 16px;
+  border-radius: 14px;
+  border: none;
+  background: var(--joy-primary);
+  color: #fff;
+  font-family: var(--joy-font);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 200ms var(--joy-ease);
+  letter-spacing: 0.2px;
+}
+.ot-submit-btn:hover { background: var(--joy-primary-hover); }
+.ot-submit-btn:active { transform: scale(0.98); }
+.ot-submit-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Loading state — centered on screen */
+.ot-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  gap: 24px;
+  min-height: 300px;
+}
+.ot-loading-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--joy-primary);
+  animation: otBreatheDot 1.8s var(--joy-ease-breathing) infinite;
+}
+@keyframes otBreatheDot {
+  0%, 100% { transform: scale(1); opacity: 0.4; }
+  50% { transform: scale(1.8); opacity: 1; }
+}
+.ot-loading-text {
+  font-size: 15px;
+  color: #B0A4CC;
+  font-style: italic;
+}
+
+/* Suggestion card */
+.ot-suggestion-card {
+  margin-top: 20px;
+  background: rgba(255,255,255,0.08);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid rgba(200,180,230,0.25);
+  border-radius: 20px;
+  padding: 28px 24px;
+  animation: otCardReveal 600ms var(--joy-ease-decelerate) both;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.25), inset 0 1px 0 rgba(255,255,255,0.08);
+}
+@keyframes otCardReveal {
+  0% { opacity: 0; transform: translateY(24px) scale(0.96); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+.ot-card-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  color: #C0B0E0;
+  margin-bottom: 14px;
+}
+.ot-card-suggestion {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 24px;
+  font-weight: 400;
+  font-style: italic;
+  color: #fff;
+  line-height: 1.4;
+  margin-bottom: 18px;
+}
+.ot-card-why {
+  font-size: 14px;
+  color: #B0A4CC;
+  line-height: 1.6;
+  margin-bottom: 14px;
+}
+.ot-card-time {
+  font-size: 13px;
+  color: #9890B4;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ot-actions {
+  margin-top: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.ot-accept-btn {
+  width: 100%;
+  padding: 16px;
+  border-radius: 14px;
+  border: none;
+  background: var(--joy-primary);
+  color: #fff;
+  font-family: var(--joy-font);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 200ms var(--joy-ease);
+}
+.ot-accept-btn:hover { background: var(--joy-primary-hover); }
+.ot-accept-btn:active { transform: scale(0.98); }
+
+.ot-secondary-row {
+  display: flex;
+  gap: 10px;
+}
+.ot-secondary-btn {
+  flex: 1;
+  padding: 13px;
+  border-radius: 14px;
+  border: 1px solid rgba(200,180,230,0.3);
+  background: rgba(255,255,255,0.06);
+  color: #D0C8E4;
+  font-family: var(--joy-font);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 200ms var(--joy-ease);
+}
+.ot-secondary-btn:hover {
+  background: rgba(255,255,255,0.12);
+  border-color: rgba(200,180,230,0.5);
+}
+.ot-tries-left {
+  font-size: 11px;
+  color: #9890B4;
+  text-align: center;
+  margin-top: 2px;
+}
+
+/* Active state */
+.ot-active-card {
+  margin-top: 20px;
+  background: rgba(255,255,255,0.08);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid rgba(142,122,181,0.4);
+  border-radius: 20px;
+  padding: 28px 24px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.2), 0 0 24px rgba(142,122,181,0.1);
+}
+.ot-active-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  color: #C0B0E0;
+  margin-bottom: 14px;
+}
+.ot-active-text {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 22px;
+  font-weight: 400;
+  font-style: italic;
+  color: #fff;
+  line-height: 1.4;
+  margin-bottom: 20px;
+}
+.ot-done-btn {
+  width: 100%;
+  padding: 16px;
+  border-radius: 14px;
+  border: none;
+  background: var(--joy-primary);
+  color: #fff;
+  font-family: var(--joy-font);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 200ms var(--joy-ease);
+}
+.ot-done-btn:hover { background: var(--joy-primary-hover); }
+
+/* Completed state */
+.ot-completed-card {
+  margin-top: 20px;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(160,212,176,0.35);
+  border-radius: 20px;
+  padding: 40px 24px;
+  text-align: center;
+}
+.ot-completed-check {
+  font-size: 44px;
+  margin-bottom: 12px;
+}
+.ot-completed-text {
+  font-size: 17px;
+  color: #D0C8E4;
+  font-weight: 500;
+}
+.ot-change-link {
+  display: inline-block;
+  margin-top: 16px;
+  font-size: 13px;
+  color: #9890B4;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  transition: color 200ms;
+}
+.ot-change-link:hover { color: #D0C8E4; }
+
+/* Crisis screen */
+.ot-crisis {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  flex: 1;
+  justify-content: center;
+  padding: 20px 0;
+}
+.ot-crisis-icon {
+  font-size: 56px;
+  margin-bottom: 24px;
+}
+.ot-crisis h2 {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 28px;
+  font-weight: 400;
+  font-style: italic;
+  color: #fff;
+  margin-bottom: 12px;
+}
+.ot-crisis p {
+  font-size: 15px;
+  color: #B0A4CC;
+  line-height: 1.6;
+  margin-bottom: 28px;
+  max-width: 300px;
+}
+.ot-crisis-links {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  max-width: 300px;
+  margin-bottom: 28px;
+}
+.ot-crisis-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 16px;
+  border-radius: 14px;
+  border: 1px solid rgba(200,180,230,0.35);
+  background: rgba(142,122,181,0.15);
+  color: #F0ECF6;
+  font-family: var(--joy-font);
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: all 200ms var(--joy-ease);
+}
+.ot-crisis-link:hover {
+  background: rgba(142,122,181,0.28);
+}
+.ot-crisis-note {
+  font-size: 12px;
+  color: #9890B4;
+  line-height: 1.5;
+  max-width: 300px;
+}
+
+/* Botanical footer */
+.ot-botanical-footer {
+  margin-top: auto;
+  padding: 20px 0 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  flex-shrink: 0;
+}
+.ot-affirmation {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 15px;
+  font-style: italic;
+  color: rgba(220, 200, 245, 0.7);
+  text-align: center;
+  letter-spacing: 0.3px;
+  line-height: 1.5;
+  animation: otAffirmFade 800ms var(--joy-ease-decelerate) both;
+}
+@keyframes otAffirmFade {
+  0% { opacity: 0; transform: translateY(6px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+.ot-flowers-wrap {
+  width: 100%;
+  max-width: 340px;
+  height: 140px;
+  margin-top: 8px;
+  opacity: 0.85;
+  animation: otFlowersIn 1.2s var(--joy-ease-decelerate) both;
+}
+@keyframes otFlowersIn {
+  0% { opacity: 0; transform: translateY(20px); }
+  100% { opacity: 0.85; transform: translateY(0); }
+}
+.ot-flowers-wrap svg { width: 100%; height: 100%; }
+.ot-stem-sway-1 { animation: otStemSway1 5s ease-in-out infinite; transform-origin: bottom center; }
+.ot-stem-sway-2 { animation: otStemSway2 6.5s ease-in-out infinite; transform-origin: bottom center; }
+.ot-stem-sway-3 { animation: otStemSway3 4.5s ease-in-out infinite; transform-origin: bottom center; }
+.ot-stem-sway-4 { animation: otStemSway4 5.5s ease-in-out infinite; transform-origin: bottom center; }
+.ot-stem-sway-5 { animation: otStemSway5 7s ease-in-out infinite; transform-origin: bottom center; }
+@keyframes otStemSway1 { 0%,100% { transform: rotate(-1.5deg); } 50% { transform: rotate(2deg); } }
+@keyframes otStemSway2 { 0%,100% { transform: rotate(1deg); } 50% { transform: rotate(-2deg); } }
+@keyframes otStemSway3 { 0%,100% { transform: rotate(2deg); } 50% { transform: rotate(-1.5deg); } }
+@keyframes otStemSway4 { 0%,100% { transform: rotate(-0.5deg); } 50% { transform: rotate(1.5deg); } }
+@keyframes otStemSway5 { 0%,100% { transform: rotate(1.5deg); } 50% { transform: rotate(-1deg); } }
+.ot-firefly {
+  animation: otFirefly 3s ease-in-out infinite;
+}
+.ot-firefly-2 { animation-delay: -1.2s; animation-duration: 3.8s; }
+.ot-firefly-3 { animation-delay: -2.1s; animation-duration: 4.2s; }
+@keyframes otFirefly {
+  0%, 100% { opacity: 0.15; }
+  50% { opacity: 0.7; }
+}
+
+/* ============ SCROLLBAR ============ */
+.screen::-webkit-scrollbar { display: none; }
+.screen { -ms-overflow-style: none; scrollbar-width: none; }
+
+/* ============ RESPONSIVE ============ */
+@media (min-width: 481px) {
+  body { background: var(--joy-bg-secondary); }
+  .phone-frame {
+    box-shadow: 0 0 40px rgba(0,0,0,0.06);
+    border-left: 1px solid var(--joy-card-border);
+    border-right: 1px solid var(--joy-card-border);
+  }
+}
+</style>
+</head>
+<body>
+
+<div class="phone-frame" id="app">
+
+  <!-- =================== AUTH SCREEN =================== -->
+  <div class="screen active" id="screen-auth">
+    <div style="height:16px; flex-shrink:0;"></div>
+    <div style="flex:1; display:flex; flex-direction:column; justify-content:center;">
+      <div class="auth-logo"><svg viewBox="0 0 100 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="petalGrad" x1="30%" y1="0%" x2="70%" y2="100%">
+            <stop offset="0%" stop-color="#D4C4E8"/>
+            <stop offset="100%" stop-color="#A48BBE"/>
+          </linearGradient>
+          <linearGradient id="petalDeep" x1="30%" y1="0%" x2="70%" y2="100%">
+            <stop offset="0%" stop-color="#B89ED0"/>
+            <stop offset="100%" stop-color="#8E7AB5"/>
+          </linearGradient>
+          <linearGradient id="stemGrad" x1="50%" y1="0%" x2="50%" y2="100%">
+            <stop offset="0%" stop-color="#7EA87A"/>
+            <stop offset="100%" stop-color="#5A8A56"/>
+          </linearGradient>
+          <radialGradient id="orchidGlow" cx="50%" cy="42%" r="45%">
+            <stop offset="0%" stop-color="#C4B0DC" stop-opacity="0.2"/>
+            <stop offset="100%" stop-color="#C4B0DC" stop-opacity="0"/>
+          </radialGradient>
+          <filter id="orchidSoft"><feGaussianBlur stdDeviation="1" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        </defs>
+        <!-- Soft glow -->
+        <ellipse cx="50" cy="44" rx="38" ry="35" fill="url(#orchidGlow)"/>
+        <!-- Stem -->
+        <path d="M 50 72 C 49 82, 47 92, 48 106" stroke="url(#stemGrad)" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+        <!-- Small leaf -->
+        <path d="M 48 90 C 40 86, 32 85, 28 88 C 32 91, 40 91, 48 90 Z" fill="#7EA87A" opacity="0.7"/>
+        <!-- 5 round petals arranged like a flower face -->
+        <!-- Top petal -->
+        <ellipse cx="50" cy="24" rx="16" ry="20" fill="url(#petalGrad)" filter="url(#orchidSoft)"/>
+        <!-- Top-left petal -->
+        <ellipse cx="50" cy="24" rx="16" ry="20" transform="rotate(-65, 50, 46)" fill="url(#petalGrad)" filter="url(#orchidSoft)"/>
+        <!-- Top-right petal -->
+        <ellipse cx="50" cy="24" rx="16" ry="20" transform="rotate(65, 50, 46)" fill="url(#petalGrad)" filter="url(#orchidSoft)"/>
+        <!-- Bottom-left petal -->
+        <ellipse cx="50" cy="24" rx="14" ry="18" transform="rotate(-130, 50, 46)" fill="url(#petalDeep)" filter="url(#orchidSoft)"/>
+        <!-- Bottom-right petal -->
+        <ellipse cx="50" cy="24" rx="14" ry="18" transform="rotate(130, 50, 46)" fill="url(#petalDeep)" filter="url(#orchidSoft)"/>
+        <!-- Center -->
+        <circle cx="50" cy="46" r="8" fill="#E8DCF0"/>
+        <circle cx="50" cy="46" r="5" fill="#D4C4E8"/>
+        <!-- Center dots — stamens -->
+        <circle cx="48" cy="44" r="1.5" fill="#C9A86C" opacity="0.8"/>
+        <circle cx="52" cy="44" r="1.5" fill="#C9A86C" opacity="0.8"/>
+        <circle cx="50" cy="48" r="1.5" fill="#C9A86C" opacity="0.8"/>
+      </svg></div>
+      <div class="auth-title">Welcome to Joy</div>
+      <div class="auth-subtitle">How you live shapes how you feel.</div>
+      <div class="auth-form">
+        <button class="google-btn" onclick="navigateTo('screen-welcome')">
+          <svg width="18" height="18" viewBox="0 0 18 18"><path fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844a4.14 4.14 0 0 1-1.796 2.716v2.259h2.908c1.702-1.567 2.684-3.875 2.684-6.615Z"/><path fill="#34A853" d="M9 18c2.43 0 4.467-.806 5.956-2.18l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 0 0 9 18Z"/><path fill="#FBBC05" d="M3.964 10.71A5.41 5.41 0 0 1 3.682 9c0-.593.102-1.17.282-1.71V4.958H.957A8.997 8.997 0 0 0 0 9c0 1.452.348 2.827.957 4.042l3.007-2.332Z"/><path fill="#EA4335" d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0A8.997 8.997 0 0 0 .957 4.958L3.964 7.29C4.672 5.163 6.656 3.58 9 3.58Z"/></svg>
+          Continue with Google
+        </button>
+        <div class="divider">
+          <div class="divider-line"></div>
+          <span class="divider-text">or</span>
+          <div class="divider-line"></div>
+        </div>
+        <input class="input-field" type="email" placeholder="Email">
+        <input class="input-field" type="password" placeholder="Password">
+        <button class="btn-primary" onclick="navigateTo('screen-welcome')">Sign Up</button>
+      </div>
+      <div class="auth-footer">
+        <span>Already have an account? </span>
+        <button class="btn-text" style="font-size:13px;">Log in</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================== WELCOME =================== -->
+  <div class="screen" id="screen-welcome">
+    <div style="height:16px; flex-shrink:0;"></div>
+    <div style="flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:24px;">
+      <div class="welcome-illustration"><svg viewBox="0 0 100 110" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:110px;height:110px;">
+        <defs>
+          <linearGradient id="pG2" x1="30%" y1="0%" x2="70%" y2="100%"><stop offset="0%" stop-color="#D4C4E8"/><stop offset="100%" stop-color="#A48BBE"/></linearGradient>
+          <linearGradient id="pD2" x1="30%" y1="0%" x2="70%" y2="100%"><stop offset="0%" stop-color="#B89ED0"/><stop offset="100%" stop-color="#8E7AB5"/></linearGradient>
+          <linearGradient id="sG2" x1="50%" y1="0%" x2="50%" y2="100%"><stop offset="0%" stop-color="#7EA87A"/><stop offset="100%" stop-color="#5A8A56"/></linearGradient>
+          <radialGradient id="oG2" cx="50%" cy="42%" r="45%"><stop offset="0%" stop-color="#C4B0DC" stop-opacity="0.2"/><stop offset="100%" stop-color="#C4B0DC" stop-opacity="0"/></radialGradient>
+          <filter id="oS2"><feGaussianBlur stdDeviation="1" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        </defs>
+        <ellipse cx="50" cy="44" rx="38" ry="35" fill="url(#oG2)"/>
+        <path d="M 50 72 C 49 82, 47 92, 48 106" stroke="url(#sG2)" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+        <path d="M 48 90 C 40 86, 32 85, 28 88 C 32 91, 40 91, 48 90 Z" fill="#7EA87A" opacity="0.7"/>
+        <ellipse cx="50" cy="24" rx="16" ry="20" fill="url(#pG2)" filter="url(#oS2)"/>
+        <ellipse cx="50" cy="24" rx="16" ry="20" transform="rotate(-65, 50, 46)" fill="url(#pG2)" filter="url(#oS2)"/>
+        <ellipse cx="50" cy="24" rx="16" ry="20" transform="rotate(65, 50, 46)" fill="url(#pG2)" filter="url(#oS2)"/>
+        <ellipse cx="50" cy="24" rx="14" ry="18" transform="rotate(-130, 50, 46)" fill="url(#pD2)" filter="url(#oS2)"/>
+        <ellipse cx="50" cy="24" rx="14" ry="18" transform="rotate(130, 50, 46)" fill="url(#pD2)" filter="url(#oS2)"/>
+        <circle cx="50" cy="46" r="8" fill="#E8DCF0"/>
+        <circle cx="50" cy="46" r="5" fill="#D4C4E8"/>
+        <circle cx="48" cy="44" r="1.5" fill="#C9A86C" opacity="0.8"/>
+        <circle cx="52" cy="44" r="1.5" fill="#C9A86C" opacity="0.8"/>
+        <circle cx="50" cy="48" r="1.5" fill="#C9A86C" opacity="0.8"/>
+      </svg></div>
+      <div class="welcome-title">Hi there.<br>Welcome to Joy.</div>
+      <div class="welcome-sub">We'd love to learn a little about you so we can make this feel like yours. Takes about 4 minutes.</div>
+    </div>
+    <div class="btn-bottom">
+      <button class="btn-primary" onclick="navigateTo('screen-ob-basics')">Let's go</button>
+    </div>
+  </div>
+
+  <!-- =================== OB: BASICS =================== -->
+  <div class="screen" id="screen-ob-basics" data-step="1" data-total="9">
+    <div style="height:16px; flex-shrink:0;"></div>
+    <div class="progress-bar-container"><div class="progress-bar-track"><div class="progress-bar-fill" style="width:11%"></div></div></div>
+    <div class="onboarding-header"><button class="back-btn" onclick="goBack('screen-welcome')">&#8592;</button></div>
+    <div class="screen-title">First, the basics.</div>
+    <div class="screen-content">
+      <div class="field-group">
+        <div class="field-label">Name</div>
+        <input class="input-field" id="user-name" type="text" placeholder="First name" autofocus oninput="validateName(this)">
+        <div class="error-msg" id="name-error">Name can only contain letters and spaces</div>
+      </div>
+      <div class="field-group">
+        <div class="field-label">Age</div>
+        <div class="age-picker">
+          <button class="age-btn" onclick="changeAge(-1)">&#8722;</button>
+          <span class="age-display" id="age-display">25</span>
+          <button class="age-btn" onclick="changeAge(1)">&#43;</button>
+        </div>
+      </div>
+      <div class="field-group">
+        <div class="field-label">Gender <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--joy-text-tertiary)">(optional)</span></div>
+        <div class="chip-grid" id="gender-chips">
+          <div class="chip" onclick="singleChip(this,'gender-chips')">Female</div>
+          <div class="chip" onclick="singleChip(this,'gender-chips')">Male</div>
+          <div class="chip" onclick="singleChip(this,'gender-chips')">Non-binary</div>
+          <div class="chip" onclick="singleChip(this,'gender-chips')">Prefer not to say</div>
+        </div>
+      </div>
+      <div class="field-group">
+        <div class="field-label">Occupation</div>
+        <div class="chip-grid" id="occupation-chips">
+          <div class="chip" onclick="singleChip(this,'occupation-chips')">Student</div>
+          <div class="chip" onclick="singleChip(this,'occupation-chips')">Engineer</div>
+          <div class="chip" onclick="singleChip(this,'occupation-chips')">Teacher</div>
+          <div class="chip" onclick="singleChip(this,'occupation-chips')">Designer</div>
+          <div class="chip" onclick="singleChip(this,'occupation-chips')">Healthcare</div>
+          <div class="chip" onclick="singleChip(this,'occupation-chips')">Sales</div>
+          <div class="chip" onclick="singleChip(this,'occupation-chips')">Homemaker</div>
+          <div class="chip" onclick="singleChip(this,'occupation-chips')">Freelancer</div>
+          <div class="chip" onclick="selectOther(this)">Other</div>
+        </div>
+        <input class="input-field" id="other-occupation" type="text" placeholder="Your occupation" maxlength="30" style="display:none; margin-top:8px;" oninput="validateName(this)">
+      </div>
+      <div class="field-group">
+        <div class="field-label">Work Timings</div>
+        <div class="chip-grid" id="work-chips">
+          <div class="chip" onclick="singleChip(this,'work-chips')">9-5</div>
+          <div class="chip" onclick="singleChip(this,'work-chips')">Shift work</div>
+          <div class="chip" onclick="singleChip(this,'work-chips')">Flexible</div>
+          <div class="chip" onclick="singleChip(this,'work-chips')">Freelance</div>
+          <div class="chip" onclick="singleChip(this,'work-chips')">Not working</div>
+        </div>
+      </div>
+    </div>
+    <div class="btn-bottom">
+      <button class="btn-primary" onclick="navigateTo('screen-ob-day')">Next</button>
+    </div>
+  </div>
+
+  <!-- =================== OB: TYPICAL DAY =================== -->
+  <div class="screen" id="screen-ob-day" data-step="2" data-total="9">
+    <div style="height:16px; flex-shrink:0;"></div>
+    <div class="progress-bar-container"><div class="progress-bar-track"><div class="progress-bar-fill" style="width:22%"></div></div></div>
+    <div class="onboarding-header"><button class="back-btn" onclick="goBack('screen-ob-basics')">&#8592;</button></div>
+    <div class="screen-title">What does a typical day look like?</div>
+    <div class="screen-content">
+      <div class="field-group">
+        <div class="section-question">I wake up around...</div>
+        <div class="chip-grid" id="wake-chips">
+          <div class="chip" onclick="singleChip(this,'wake-chips')">Before 6am</div>
+          <div class="chip" onclick="singleChip(this,'wake-chips')">6-8am</div>
+          <div class="chip" onclick="singleChip(this,'wake-chips')">8-10am</div>
+          <div class="chip" onclick="singleChip(this,'wake-chips')">After 10am</div>
+        </div>
+      </div>
+      <div class="field-group">
+        <div class="section-question">I work or study...</div>
+        <div class="chip-grid" id="study-chips">
+          <div class="chip" onclick="singleChip(this,'study-chips')">Morning</div>
+          <div class="chip" onclick="singleChip(this,'study-chips')">Afternoon</div>
+          <div class="chip" onclick="singleChip(this,'study-chips')">Evening</div>
+          <div class="chip" onclick="singleChip(this,'study-chips')">Varies</div>
+          <div class="chip" onclick="singleChip(this,'study-chips')">I don't currently</div>
+        </div>
+      </div>
+      <div class="field-group">
+        <div class="section-question">I wind down around...</div>
+        <div class="chip-grid" id="wind-chips">
+          <div class="chip" onclick="singleChip(this,'wind-chips')">8pm</div>
+          <div class="chip" onclick="singleChip(this,'wind-chips')">9pm</div>
+          <div class="chip" onclick="singleChip(this,'wind-chips')">10pm</div>
+          <div class="chip" onclick="singleChip(this,'wind-chips')">11pm</div>
+          <div class="chip" onclick="singleChip(this,'wind-chips')">After midnight</div>
+        </div>
+      </div>
+      <div class="field-group">
+        <div class="section-question">My work/study days</div>
+        <div class="day-chips" id="day-chips">
+          <div class="day-chip" onclick="toggleDay(this)">M</div>
+          <div class="day-chip" onclick="toggleDay(this)">T</div>
+          <div class="day-chip" onclick="toggleDay(this)">W</div>
+          <div class="day-chip" onclick="toggleDay(this)">T</div>
+          <div class="day-chip" onclick="toggleDay(this)">F</div>
+          <div class="day-chip" onclick="toggleDay(this)">S</div>
+          <div class="day-chip" onclick="toggleDay(this)">S</div>
+        </div>
+      </div>
+    </div>
+    <div class="btn-bottom">
+      <button class="btn-primary" onclick="navigateTo('screen-ob-rhythms')">Next</button>
+    </div>
+  </div>
+
+  <!-- =================== OB: RHYTHMS =================== -->
+  <div class="screen" id="screen-ob-rhythms" data-step="3" data-total="9">
+    <div style="height:16px; flex-shrink:0;"></div>
+    <div class="progress-bar-container"><div class="progress-bar-track"><div class="progress-bar-fill" style="width:33%"></div></div></div>
+    <div class="onboarding-header"><button class="back-btn" onclick="goBack('screen-ob-day')">&#8592;</button></div>
+    <div class="screen-title">Which of these are part of your regular rhythm?</div>
+    <div class="screen-subtitle">Tap all that apply</div>
+    <div class="screen-content">
+      <div class="chip-grid" id="rhythm-chips">
+        <div class="chip" onclick="multiChip(this)"><span class="chip-icon">&#127749;</span> Morning routine</div>
+        <div class="chip" onclick="multiChip(this)"><span class="chip-icon">&#127859;</span> Cooking meals</div>
+        <div class="chip" onclick="multiChip(this)"><span class="chip-icon">&#128095;</span> Exercise or movement</div>
+        <div class="chip" onclick="multiChip(this)"><span class="chip-icon">&#127968;</span> Time with family</div>
+        <div class="chip" onclick="multiChip(this)"><span class="chip-icon">&#128172;</span> Catching up with friends</div>
+        <div class="chip" onclick="multiChip(this)"><span class="chip-icon">&#128663;</span> Commuting</div>
+        <div class="chip" onclick="multiChip(this)"><span class="chip-icon">&#127912;</span> Creative time</div>
+        <div class="chip" onclick="multiChip(this)"><span class="chip-icon">&#127911;</span> Alone time</div>
+        <div class="chip" onclick="multiChip(this)"><span class="chip-icon">&#127800;</span> Meditation or prayer</div>
+        <div class="chip" onclick="multiChip(this)"><span class="chip-icon">&#128241;</span> Late-night scrolling</div>
+      </div>
+    </div>
+    <div class="btn-bottom">
+      <button class="btn-primary" onclick="navigateTo('screen-ob-joy')">Next</button>
+    </div>
+  </div>
+
+  <!-- =================== OB: WHAT LIGHTS YOU UP =================== -->
+  <div class="screen" id="screen-ob-joy" data-step="4" data-total="9">
+    <div style="height:16px; flex-shrink:0;"></div>
+    <div class="progress-bar-container"><div class="progress-bar-track"><div class="progress-bar-fill" style="width:44%"></div></div></div>
+    <div class="onboarding-header"><button class="back-btn" onclick="goBack('screen-ob-rhythms')">&#8592;</button></div>
+    <div class="screen-title">What makes you feel most like yourself?</div>
+    <div class="screen-subtitle">Pick as many as you want</div>
+    <div class="screen-content">
+      <div class="card-grid">
+        <div class="card" onclick="toggleCard(this)"><div class="card-check">&#10003;</div><span class="card-icon">&#128218;</span><span class="card-label">Reading or learning</span></div>
+        <div class="card" onclick="toggleCard(this)"><div class="card-check">&#10003;</div><span class="card-icon">&#127911;</span><span class="card-label">Music or podcasts</span></div>
+        <div class="card" onclick="toggleCard(this)"><div class="card-check">&#10003;</div><span class="card-icon">&#9968;</span><span class="card-label">Being outdoors</span></div>
+        <div class="card" onclick="toggleCard(this)"><div class="card-check">&#10003;</div><span class="card-icon">&#127858;</span><span class="card-label">Cooking or baking</span></div>
+        <div class="card" onclick="toggleCard(this)"><div class="card-check">&#10003;</div><span class="card-icon">&#127918;</span><span class="card-label">Gaming</span></div>
+        <div class="card" onclick="toggleCard(this)"><div class="card-check">&#10003;</div><span class="card-icon">&#127912;</span><span class="card-label">Art or crafting</span></div>
+        <div class="card" onclick="toggleCard(this)"><div class="card-check">&#10003;</div><span class="card-icon">&#127939;</span><span class="card-label">Sports or fitness</span></div>
+        <div class="card" onclick="toggleCard(this)"><div class="card-check">&#10003;</div><span class="card-icon">&#128221;</span><span class="card-label">Writing or journaling</span></div>
+        <div class="card" onclick="toggleCard(this)"><div class="card-check">&#10003;</div><span class="card-icon">&#128101;</span><span class="card-label">Hanging out with people</span></div>
+        <div class="card" onclick="toggleCard(this)"><div class="card-check">&#10003;</div><span class="card-icon">&#128062;</span><span class="card-label">Animals or pets</span></div>
+        <div class="card" onclick="toggleCard(this)"><div class="card-check">&#10003;</div><span class="card-icon">&#127793;</span><span class="card-label">Gardening or plants</span></div>
+        <div class="card" onclick="toggleCard(this)"><div class="card-check">&#10003;</div><span class="card-icon">&#127871;</span><span class="card-label">Movies or TV</span></div>
+        <div class="card" onclick="toggleCard(this)"><div class="card-check">&#10003;</div><span class="card-icon">&#128131;</span><span class="card-label">Dancing</span></div>
+        <div class="card" onclick="toggleCard(this)"><div class="card-check">&#10003;</div><span class="card-icon">&#129309;</span><span class="card-label">Volunteering or helping</span></div>
+        <div class="card" onclick="toggleCard(this)"><div class="card-check">&#10003;</div><span class="card-icon">&#129517;</span><span class="card-label">Exploring new places</span></div>
+        <div class="card" onclick="toggleCard(this)"><div class="card-check">&#10003;</div><span class="card-icon">&#10024;</span><span class="card-label">Something else...</span></div>
+      </div>
+    </div>
+    <div class="btn-bottom">
+      <button class="btn-primary" onclick="navigateTo('screen-ob-people')">Next</button>
+    </div>
+  </div>
+
+  <!-- =================== OB: PEOPLE & TIME =================== -->
+  <div class="screen" id="screen-ob-people" data-step="5" data-total="9">
+    <div style="height:16px; flex-shrink:0;"></div>
+    <div class="progress-bar-container"><div class="progress-bar-track"><div class="progress-bar-fill" style="width:55%"></div></div></div>
+    <div class="onboarding-header"><button class="back-btn" onclick="goBack('screen-ob-joy')">&#8592;</button></div>
+    <div class="screen-title">Who do you feel most yourself around?</div>
+    <div class="screen-content">
+      <div class="stacked-cards" id="people-cards">
+        <div class="stacked-card" onclick="singleStack(this,'people-cards')"><span class="sc-icon">&#128106;</span><span class="sc-text">A close friend or two</span></div>
+        <div class="stacked-card" onclick="singleStack(this,'people-cards')"><span class="sc-icon">&#128149;</span><span class="sc-text">My partner or spouse</span></div>
+        <div class="stacked-card" onclick="singleStack(this,'people-cards')"><span class="sc-icon">&#127968;</span><span class="sc-text">My family</span></div>
+        <div class="stacked-card" onclick="singleStack(this,'people-cards')"><span class="sc-icon">&#128054;</span><span class="sc-text">My pet(s)</span></div>
+        <div class="stacked-card" onclick="singleStack(this,'people-cards')"><span class="sc-icon">&#128566;</span><span class="sc-text">Honestly, myself</span></div>
+        <div class="stacked-card" onclick="singleStack(this,'people-cards')"><span class="sc-icon">&#127776;</span><span class="sc-text">A mix — depends on the day</span></div>
+      </div>
+
+      <div class="inline-section">
+        <div class="screen-title" style="padding:0; font-size:20px; margin-bottom:12px;">When's your favorite part of the day?</div>
+        <div class="stacked-cards" id="time-cards">
+          <div class="stacked-card" onclick="singleStack(this,'time-cards')"><span class="sc-icon">&#127749;</span><div><span class="sc-text">Early morning</span><br><span class="sc-sub">before the world wakes up</span></div></div>
+          <div class="stacked-card" onclick="singleStack(this,'time-cards')"><span class="sc-icon">&#9728;&#65039;</span><div><span class="sc-text">Daytime</span><br><span class="sc-sub">when I'm in my groove</span></div></div>
+          <div class="stacked-card" onclick="singleStack(this,'time-cards')"><span class="sc-icon">&#127751;</span><div><span class="sc-text">Evening</span><br><span class="sc-sub">when I can finally relax</span></div></div>
+          <div class="stacked-card" onclick="singleStack(this,'time-cards')"><span class="sc-icon">&#127769;</span><div><span class="sc-text">Late night</span><br><span class="sc-sub">when it's quiet and mine</span></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="btn-bottom">
+      <button class="btn-primary" onclick="navigateTo('screen-ob-transition')">Next</button>
+    </div>
+  </div>
+
+  <!-- =================== TRANSITION SCREEN =================== -->
+  <div class="screen" id="screen-ob-transition" data-step="5.5">
+    <div style="height:16px; flex-shrink:0;"></div>
+    <div class="transition-content">
+      <div class="transition-title">Now for the real stuff.</div>
+      <div class="transition-sub">No judgment here — everyone has things that weigh on them. Understanding yours helps Joy show up for you the right way.</div>
+      <button class="btn-secondary" onclick="navigateTo('screen-ob-heavy')">Continue</button>
+    </div>
+  </div>
+
+  <!-- =================== OB: HEAVY STUFF =================== -->
+  <div class="screen" id="screen-ob-heavy" data-step="6" data-total="9">
+    <div style="height:16px; flex-shrink:0;"></div>
+    <div class="progress-bar-container"><div class="progress-bar-track"><div class="progress-bar-fill" style="width:66%"></div></div></div>
+    <div class="onboarding-header"><button class="back-btn" onclick="goBack('screen-ob-transition')">&#8592;</button></div>
+    <div class="screen-title">Right now, what feels heaviest?</div>
+    <div class="screen-subtitle">Pick up to 3</div>
+    <div class="screen-content">
+      <div class="chip-grid" id="heavy-chips">
+        <div class="chip" onclick="triggerChip(this, 3)">Work or career pressure</div>
+        <div class="chip" onclick="triggerChip(this, 3)">Money or financial stress</div>
+        <div class="chip" onclick="triggerChip(this, 3)">Relationship struggles</div>
+        <div class="chip" onclick="triggerChip(this, 3)">Family dynamics</div>
+        <div class="chip" onclick="triggerChip(this, 3)">Health concerns</div>
+        <div class="chip" onclick="triggerChip(this, 3)">Loneliness or isolation</div>
+        <div class="chip" onclick="triggerChip(this, 3)">Feeling stuck or unmotivated</div>
+        <div class="chip" onclick="triggerChip(this, 3)">Grief or loss</div>
+        <div class="chip" onclick="triggerChip(this, 3)">Parenting challenges</div>
+        <div class="chip" onclick="triggerChip(this, 3)">School or academic pressure</div>
+        <div class="chip" onclick="triggerChip(this, 3)">Uncertainty about the future</div>
+        <div class="chip" onclick="okayChip(this)" data-exclusive>I'm actually doing okay right now</div>
+      </div>
+    </div>
+    <div class="btn-bottom">
+      <button class="btn-primary" onclick="navigateTo('screen-ob-small')">Next</button>
+    </div>
+  </div>
+
+  <!-- =================== OB: SMALL STUFF =================== -->
+  <div class="screen" id="screen-ob-small" data-step="7" data-total="9">
+    <div style="height:16px; flex-shrink:0;"></div>
+    <div class="progress-bar-container"><div class="progress-bar-track"><div class="progress-bar-fill" style="width:77%"></div></div></div>
+    <div class="onboarding-header"><button class="back-btn" onclick="goBack('screen-ob-heavy')">&#8592;</button></div>
+    <div class="screen-title">And the little things that get under your skin?</div>
+    <div class="screen-subtitle">Tap the ones that resonate</div>
+    <div class="screen-content">
+      <div class="chip-grid" id="small-chips">
+        <div class="chip" onclick="multiChip(this)">Not getting enough sleep</div>
+        <div class="chip" onclick="multiChip(this)">Feeling rushed all the time</div>
+        <div class="chip" onclick="multiChip(this)">Too much screen time</div>
+        <div class="chip" onclick="multiChip(this)">Procrastinating then stressing</div>
+        <div class="chip" onclick="multiChip(this)">People not listening</div>
+        <div class="chip" onclick="multiChip(this)">Comparing myself to others</div>
+        <div class="chip" onclick="multiChip(this)">Skipping meals or eating junk</div>
+        <div class="chip" onclick="multiChip(this)">Saying yes when I mean no</div>
+        <div class="chip" onclick="multiChip(this)">Mess or clutter around me</div>
+        <div class="chip" onclick="multiChip(this)">Overthinking everything</div>
+        <div class="chip" onclick="multiChip(this)">Not enough alone time</div>
+        <div class="chip" onclick="multiChip(this)">Not enough social time</div>
+        <div class="chip" onclick="multiChip(this)">The news or social media</div>
+      </div>
+
+      <div class="inline-section">
+        <div class="section-question">When something bothers you, what do you usually do?</div>
+        <div class="stacked-cards" id="coping-cards">
+          <div class="stacked-card" onclick="singleStack(this,'coping-cards')"><span class="sc-text">I vent to someone</span></div>
+          <div class="stacked-card" onclick="singleStack(this,'coping-cards')"><span class="sc-text">I go quiet and internalize</span></div>
+          <div class="stacked-card" onclick="singleStack(this,'coping-cards')"><span class="sc-text">I try to fix it immediately</span></div>
+          <div class="stacked-card" onclick="singleStack(this,'coping-cards')"><span class="sc-text">I distract myself</span></div>
+          <div class="stacked-card" onclick="singleStack(this,'coping-cards')"><span class="sc-text">I get snappy (and then feel bad)</span></div>
+          <div class="stacked-card" onclick="singleStack(this,'coping-cards')"><span class="sc-text">I journal or reflect</span></div>
+          <div class="stacked-card" onclick="singleStack(this,'coping-cards')"><span class="sc-text">I honestly don't know</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="btn-bottom">
+      <button class="btn-primary" onclick="navigateTo('screen-ob-icon')">Next</button>
+    </div>
+  </div>
+
+  <!-- =================== OB: ICON PICKER =================== -->
+  <div class="screen" id="screen-ob-icon" data-step="8" data-total="9">
+    <div style="height:16px; flex-shrink:0;"></div>
+    <div class="progress-bar-container"><div class="progress-bar-track"><div class="progress-bar-fill" style="width:88%"></div></div></div>
+    <div class="onboarding-header"><button class="back-btn" onclick="goBack('screen-ob-small')">&#8592;</button></div>
+    <div class="screen-title">Pick a mood icon that feels like you.</div>
+    <div class="screen-subtitle">This will be your companion in daily check-ins. Each day you check in, one section fills with color.</div>
+    <div class="screen-content">
+      <div class="icon-grid" id="icon-grid">
+        <div class="icon-cell" onclick="pickIcon(this,'sunflower')" data-icon="sunflower"><span class="icon-emoji">&#127803;</span><span class="icon-label">Bloom</span></div>
+        <div class="icon-cell" onclick="pickIcon(this,'tree')" data-icon="tree"><span class="icon-emoji">&#127795;</span><span class="icon-label">Grow</span></div>
+        <div class="icon-cell" onclick="pickIcon(this,'butterfly')" data-icon="butterfly"><span class="icon-emoji">&#129419;</span><span class="icon-label">Transform</span></div>
+        <div class="icon-cell" onclick="pickIcon(this,'jar')" data-icon="jar"><span class="icon-emoji">&#129505;</span><span class="icon-label">Love</span></div>
+      </div>
+      <p class="helper-text" style="text-align:center; margin-top:16px;">Each day you log a feeling, one section fills with its color. By month's end, you'll see your emotional story.</p>
+    </div>
+    <div class="btn-bottom">
+      <button class="btn-primary" onclick="navigateTo('screen-ob-disclaimer')">Next</button>
+    </div>
+  </div>
+
+  <!-- =================== OB: DISCLAIMER =================== -->
+  <div class="screen" id="screen-ob-disclaimer" data-step="9" data-total="9">
+    <div style="height:16px; flex-shrink:0;"></div>
+    <div class="progress-bar-container"><div class="progress-bar-track"><div class="progress-bar-fill" style="width:100%"></div></div></div>
+    <div style="flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:24px;">
+      <div class="disclaimer-icon" id="disclaimer-icon">&#127803;</div>
+      <div class="disclaimer-title" id="disclaimer-title">You're all set, Manisha.</div>
+      <div class="disclaimer-text">Joy is a wellness companion, not a medical device. It doesn't diagnose, treat, or replace professional care. If you're ever in crisis, help is always one tap away.</div>
+      <div class="crisis-links">
+        <a href="#">988 Lifeline</a>
+        <a href="#">Crisis Text Line</a>
+      </div>
+    </div>
+    <div class="checkbox-row" onclick="toggleCheckbox()">
+      <div class="checkbox" id="disclaimer-check"></div>
+      <span class="checkbox-label">I understand Joy is a wellness tool and not a substitute for professional help</span>
+    </div>
+    <div class="btn-bottom">
+      <button class="btn-primary" id="start-btn" disabled onclick="startApp()">Start my first check-in</button>
+    </div>
+  </div>
+
+  <!-- =================== HOME SCREEN =================== -->
+  <div class="screen" id="screen-home">
+    <!-- Immersive background -->
+    <div class="home-bg morning" id="home-bg">
+      <div class="home-orb home-orb-1"></div>
+      <div class="home-orb home-orb-2"></div>
+      <div class="home-orb home-orb-3"></div>
+      <div class="home-orb home-orb-4"></div>
+      <div class="home-orb home-orb-5"></div>
+      <div class="home-orb home-orb-6"></div>
+      <div class="home-grain"></div>
+      <div class="particles-container" id="particles-container"></div>
+    </div>
+    <div class="home-content">
+      <div style="height:24px; flex-shrink:0;"></div>
+      <div class="home-greeting">
+        <h2 id="home-greeting-text">I'm here, <span class="greeting-name">Manisha</span></h2>
+      </div>
+      <div class="mood-garden-container">
+        <div class="mood-garden-icon" id="mood-garden"></div>
+        <div class="month-label">June 2026</div>
+        <div class="streak-counter" id="streak-counter">&#128293; Day 1</div>
+        <button class="log-mood-btn" onclick="selectedPetalDay = today; openFeelingSheet();">Log today's mood</button>
+      </div>
+      <div class="feature-cards">
+        <div class="feature-card" onclick="navigateTo('screen-one-thing')">
+          <span class="fc-icon">&#10024;</span>
+          <span class="fc-title">One Thing</span>
+          <span class="fc-desc">The one thing to do right now</span>
+        </div>
+        <div class="feature-card" onclick="">
+          <span class="fc-icon">&#128221;</span>
+          <span class="fc-title">Journal</span>
+          <span class="fc-desc">Write about your day</span>
+        </div>
+        <div class="feature-card" onclick="">
+          <span class="fc-icon">&#127788;&#65039;</span>
+          <span class="fc-title">Breathe</span>
+          <span class="fc-desc">Calm your mind</span>
+        </div>
+        <div class="feature-card" onclick="">
+          <span class="fc-icon">&#128150;</span>
+          <span class="fc-title">Happy Moments</span>
+          <span class="fc-desc">What made you smile?</span>
+        </div>
+      </div>
+    </div><!-- /home-content -->
+
+    <!-- FEELING SELECTOR BOTTOM SHEET -->
+    <div class="sheet-backdrop" id="feeling-backdrop" onclick="closeSheet()"></div>
+    <div class="bottom-sheet" id="feeling-sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-title">How are you feeling?</div>
+      <div class="feeling-row" id="feeling-row">
+        <div class="feeling-circle" onclick="selectFeeling(this,'happy')">
+          <div class="feeling-dot" style="background:var(--joy-happy)"></div>
+          <span class="feeling-label">Happy</span>
+        </div>
+        <div class="feeling-circle" onclick="selectFeeling(this,'sad')">
+          <div class="feeling-dot" style="background:var(--joy-sad)"></div>
+          <span class="feeling-label">Sad</span>
+        </div>
+        <div class="feeling-circle" onclick="selectFeeling(this,'neutral')">
+          <div class="feeling-dot" style="background:var(--joy-neutral)"></div>
+          <span class="feeling-label">Neutral</span>
+        </div>
+        <div class="feeling-circle" onclick="selectFeeling(this,'angry')">
+          <div class="feeling-dot" style="background:var(--joy-angry)"></div>
+          <span class="feeling-label">Angry</span>
+        </div>
+        <div class="feeling-circle" onclick="selectFeeling(this,'stressed')">
+          <div class="feeling-dot" style="background:var(--joy-stressed)"></div>
+          <span class="feeling-label">Stressed</span>
+        </div>
+        <div class="feeling-circle" onclick="selectFeeling(this,'anxious')">
+          <div class="feeling-dot" style="background:var(--joy-anxious)"></div>
+          <span class="feeling-label">Anxious</span>
+        </div>
+      </div>
+      <input class="input-field" type="text" placeholder="Anything you want to remember about today?" maxlength="140" style="margin-bottom:16px;">
+      <button class="btn-primary" onclick="confirmFeeling()">Done</button>
+    </div>
+
+    <!-- DETAIL CARD BOTTOM SHEET -->
+    <div class="sheet-backdrop" id="detail-backdrop" onclick="closeDetailSheet()"></div>
+    <div class="bottom-sheet" id="detail-sheet">
+      <div class="sheet-handle"></div>
+      <div class="detail-date" id="detail-date">June 5, 2026</div>
+      <div class="detail-feeling" id="detail-feeling">
+        <div class="detail-feeling-dot" id="detail-dot"></div>
+        <span class="detail-feeling-label" id="detail-label">Happy</span>
+      </div>
+      <div class="detail-note" id="detail-note"></div>
+      <button class="btn-secondary" style="width:100%" onclick="closeDetailSheet()">Close</button>
+    </div>
+  </div>
+
+  <!-- =================== ONE THING SCREEN =================== -->
+  <div class="screen" id="screen-one-thing">
+    <div class="ot-bg">
+      <div class="home-orb home-orb-1"></div>
+      <div class="home-orb home-orb-3"></div>
+      <div class="home-orb home-orb-5"></div>
+      <div class="home-grain"></div>
+    </div>
+    <div class="ot-content">
+      <div class="ot-header">
+        <button class="ot-back" onclick="goBack('screen-home')">&#8592;</button>
+        <span class="ot-header-title">One Thing</span>
+      </div>
+
+      <!-- STATE: Input -->
+      <div id="ot-input-state">
+        <div class="ot-prompt">
+          <h2>What's going on today?</h2>
+          <p>Tell me as much or as little as you'd like.</p>
+        </div>
+
+        <div class="ot-feelings" id="ot-feelings">
+          <button class="ot-feeling-chip" data-feeling="happy" onclick="otSelectFeeling(this)">
+            <span class="ot-chip-dot" style="background:var(--joy-happy)"></span> Happy
+          </button>
+          <button class="ot-feeling-chip" data-feeling="sad" onclick="otSelectFeeling(this)">
+            <span class="ot-chip-dot" style="background:var(--joy-sad)"></span> Sad
+          </button>
+          <button class="ot-feeling-chip" data-feeling="stressed" onclick="otSelectFeeling(this)">
+            <span class="ot-chip-dot" style="background:var(--joy-stressed)"></span> Stressed
+          </button>
+          <button class="ot-feeling-chip" data-feeling="anxious" onclick="otSelectFeeling(this)">
+            <span class="ot-chip-dot" style="background:var(--joy-anxious)"></span> Anxious
+          </button>
+          <button class="ot-feeling-chip" data-feeling="angry" onclick="otSelectFeeling(this)">
+            <span class="ot-chip-dot" style="background:var(--joy-angry)"></span> Angry
+          </button>
+          <button class="ot-feeling-chip" data-feeling="neutral" onclick="otSelectFeeling(this)">
+            <span class="ot-chip-dot" style="background:var(--joy-neutral)"></span> Neutral
+          </button>
+        </div>
+
+        <textarea class="ot-textarea" id="ot-textarea" maxlength="500"
+          placeholder="I'm feeling overwhelmed with work and can't seem to focus..."
+          oninput="otUpdateCharCount()"></textarea>
+        <div class="ot-char-count" id="ot-char-count">0 / 500</div>
+
+        <button class="ot-submit-btn" id="ot-submit-btn" disabled onclick="otSubmit()">Suggest my one thing</button>
+      </div>
+
+      <!-- STATE: Loading -->
+      <div id="ot-loading-state" style="display:none; flex:1; flex-direction:column;">
+        <div class="ot-center-push"></div>
+        <div class="ot-loading">
+          <div class="ot-loading-dot"></div>
+          <span class="ot-loading-text">Thinking about what might help...</span>
+        </div>
+        <div class="ot-center-bottom"></div>
+      </div>
+
+      <!-- STATE: Suggestion -->
+      <div id="ot-suggestion-state" style="display:none">
+        <div class="ot-suggestion-card">
+          <div class="ot-card-label">Your one thing</div>
+          <div class="ot-card-suggestion" id="ot-suggestion-text"></div>
+          <div class="ot-card-why" id="ot-suggestion-why"></div>
+          <div class="ot-card-time" id="ot-suggestion-time">&#9201; <span></span></div>
+        </div>
+        <div class="ot-actions">
+          <button class="ot-accept-btn" onclick="otAccept()">I'll do this</button>
+          <div class="ot-secondary-row">
+            <button class="ot-secondary-btn" id="ot-try-another" onclick="otTryAnother()">Try another</button>
+            <button class="ot-secondary-btn" onclick="otWriteOwn()">I'll write my own</button>
+          </div>
+          <div class="ot-tries-left" id="ot-tries-left"></div>
+        </div>
+      </div>
+
+      <!-- STATE: Active (already have one for today) -->
+      <div id="ot-active-state" style="display:none; flex:1; flex-direction:column;">
+        <div class="ot-center-push"></div>
+        <div class="ot-prompt" style="margin-bottom:0">
+          <h2>Your one thing for today</h2>
+        </div>
+        <div class="ot-active-card">
+          <div class="ot-active-label">Today's focus</div>
+          <div class="ot-active-text" id="ot-active-text"></div>
+          <button class="ot-done-btn" onclick="otMarkDone()">I did it</button>
+        </div>
+        <span class="ot-change-link" onclick="otChange()">Change my one thing</span>
+        <div class="ot-center-bottom"></div>
+      </div>
+
+      <!-- STATE: Completed -->
+      <div id="ot-completed-state" style="display:none; flex:1; flex-direction:column;">
+        <div class="ot-center-push"></div>
+        <div class="ot-prompt" style="margin-bottom:0">
+          <h2>Your one thing for today</h2>
+        </div>
+        <div class="ot-completed-card">
+          <div class="ot-completed-check">&#10003;</div>
+          <div class="ot-completed-text">Nice. That counts.</div>
+        </div>
+        <div class="ot-center-bottom"></div>
+      </div>
+
+      <!-- STATE: Crisis -->
+      <div id="ot-crisis-state" style="display:none; flex:1; flex-direction:column;">
+        <div class="ot-crisis">
+          <div class="ot-crisis-icon">&#128156;</div>
+          <h2>I hear you. You're not alone.</h2>
+          <p>What you're feeling matters, and there are people who can help right now.</p>
+          <div class="ot-crisis-links">
+            <a href="tel:988" class="ot-crisis-link">&#128222; 988 Suicide &amp; Crisis Lifeline</a>
+            <a href="sms:741741&body=HELLO" class="ot-crisis-link">&#128172; Crisis Text Line</a>
+          </div>
+          <div class="ot-crisis-note">Joy is a wellness tool, not a crisis service. These resources have trained professionals available 24/7.</div>
+        </div>
+      </div>
+
+      <!-- STATE: Write your own -->
+      <div id="ot-custom-state" style="display:none">
+        <div class="ot-prompt">
+          <h2>What's your one thing?</h2>
+          <p>Write a small, doable action for today.</p>
+        </div>
+        <textarea class="ot-textarea" id="ot-custom-textarea" maxlength="200"
+          placeholder="Go for a walk after lunch..."
+          oninput="otUpdateCustomBtn()" style="min-height:80px"></textarea>
+        <button class="ot-submit-btn" id="ot-custom-save-btn" disabled onclick="otSaveCustom()" style="margin-top:16px">Save my one thing</button>
+      </div>
+
+      <!-- Botanical footer — fills bottom space -->
+      <div class="ot-botanical-footer" id="ot-botanical-footer">
+        <div class="ot-affirmation" id="ot-affirmation"></div>
+        <div class="ot-flowers-wrap">
+          <svg viewBox="0 0 340 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+
+            <!-- Flower 1: Pink rose, left-center -->
+            <g class="ot-stem-sway-1">
+              <path d="M95 138 Q92 105 96 62" stroke="#5A9E6A" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+              <path d="M94 90 Q82 82 76 74" stroke="#5A9E6A" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+              <ellipse cx="74" cy="72" rx="5" ry="3.5" fill="#4D8B5A" transform="rotate(-30 74 72)"/>
+              <path d="M94 76 Q104 70 110 64" stroke="#5A9E6A" stroke-width="1" fill="none" stroke-linecap="round"/>
+              <ellipse cx="112" cy="62" rx="4.5" ry="3" fill="#4D8B5A" transform="rotate(20 112 62)"/>
+              <!-- Rose petals — layered pink -->
+              <circle cx="96" cy="56" r="9" fill="rgba(240,130,160,0.7)"/>
+              <circle cx="92" cy="52" r="7.5" fill="rgba(245,150,175,0.75)"/>
+              <circle cx="100" cy="52" r="7" fill="rgba(235,120,150,0.65)"/>
+              <circle cx="96" cy="48" r="6.5" fill="rgba(250,165,185,0.8)"/>
+              <circle cx="94" cy="54" r="5" fill="rgba(255,180,195,0.85)"/>
+              <circle cx="98" cy="50" r="4" fill="rgba(255,195,210,0.9)"/>
+              <circle cx="96" cy="52" r="2.5" fill="rgba(255,210,220,0.95)"/>
+            </g>
+
+            <!-- Flower 2: Golden sunflower, far left -->
+            <g class="ot-stem-sway-2">
+              <path d="M42 138 Q45 110 40 80" stroke="#5D9E5A" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+              <path d="M43 105 Q35 98 30 92" stroke="#5D9E5A" stroke-width="1" fill="none" stroke-linecap="round"/>
+              <ellipse cx="28" cy="90" rx="4.5" ry="3" fill="#4D8B5A" transform="rotate(-35 28 90)"/>
+              <!-- Sunflower petals — golden yellow -->
+              <ellipse cx="40" cy="72" rx="2.5" ry="7" fill="rgba(245,200,70,0.8)"/>
+              <ellipse cx="40" cy="72" rx="7" ry="2.5" fill="rgba(245,200,70,0.8)"/>
+              <ellipse cx="40" cy="72" rx="2.5" ry="7" fill="rgba(240,190,55,0.7)" transform="rotate(45 40 72)"/>
+              <ellipse cx="40" cy="72" rx="2.5" ry="7" fill="rgba(240,190,55,0.7)" transform="rotate(-45 40 72)"/>
+              <ellipse cx="40" cy="72" rx="2" ry="6.5" fill="rgba(250,210,80,0.6)" transform="rotate(22 40 72)"/>
+              <ellipse cx="40" cy="72" rx="2" ry="6.5" fill="rgba(250,210,80,0.6)" transform="rotate(-22 40 72)"/>
+              <ellipse cx="40" cy="72" rx="2" ry="6.5" fill="rgba(250,210,80,0.6)" transform="rotate(67 40 72)"/>
+              <ellipse cx="40" cy="72" rx="2" ry="6.5" fill="rgba(250,210,80,0.6)" transform="rotate(-67 40 72)"/>
+              <circle cx="40" cy="72" r="4" fill="rgba(120,80,30,0.85)"/>
+              <circle cx="40" cy="72" r="2.8" fill="rgba(90,60,20,0.9)"/>
+            </g>
+
+            <!-- Flower 3: Coral tulip, right -->
+            <g class="ot-stem-sway-3">
+              <path d="M240 138 Q237 90 244 50" stroke="#4E8E58" stroke-width="2" fill="none" stroke-linecap="round"/>
+              <path d="M239 100 Q250 92 258 84" stroke="#4E8E58" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+              <ellipse cx="260" cy="82" rx="5" ry="3" fill="#4D8B5A" transform="rotate(18 260 82)"/>
+              <path d="M240 78 Q230 70 224 62" stroke="#4E8E58" stroke-width="1" fill="none" stroke-linecap="round"/>
+              <ellipse cx="222" cy="60" rx="4.5" ry="3" fill="#4D8B5A" transform="rotate(-25 222 60)"/>
+              <!-- Tulip petals — coral/orange -->
+              <ellipse cx="240" cy="42" rx="5.5" ry="12" fill="rgba(240,120,90,0.75)" transform="rotate(-8 240 42)"/>
+              <ellipse cx="248" cy="44" rx="5" ry="11" fill="rgba(245,135,100,0.7)" transform="rotate(10 248 44)"/>
+              <ellipse cx="236" cy="44" rx="5" ry="11" fill="rgba(235,110,80,0.7)" transform="rotate(-10 236 44)"/>
+              <ellipse cx="244" cy="38" rx="4" ry="9" fill="rgba(250,150,115,0.65)" transform="rotate(3 244 38)"/>
+              <ellipse cx="242" cy="48" rx="3.5" ry="6" fill="rgba(255,165,130,0.5)"/>
+            </g>
+
+            <!-- Flower 4: Purple lavender cluster, center-right -->
+            <g class="ot-stem-sway-4">
+              <path d="M175 138 Q172 108 178 75" stroke="#5A9E6A" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+              <path d="M174 100 Q166 94 160 88" stroke="#5A9E6A" stroke-width="0.9" fill="none" stroke-linecap="round"/>
+              <ellipse cx="158" cy="86" rx="4" ry="2.5" fill="#4D8B5A" transform="rotate(-30 158 86)"/>
+              <!-- Lavender buds — purple dots up the stem -->
+              <circle cx="178" cy="73" r="2.8" fill="rgba(160,120,210,0.85)"/>
+              <circle cx="176" cy="68" r="2.5" fill="rgba(170,130,220,0.8)"/>
+              <circle cx="179" cy="63" r="2.2" fill="rgba(180,140,225,0.75)"/>
+              <circle cx="177" cy="58" r="2" fill="rgba(185,145,230,0.7)"/>
+              <circle cx="178" cy="54" r="1.8" fill="rgba(190,150,235,0.65)"/>
+              <circle cx="177" cy="50" r="1.5" fill="rgba(195,155,240,0.55)"/>
+            </g>
+
+            <!-- Flower 5: Blue forget-me-nots, far right -->
+            <g class="ot-stem-sway-5">
+              <path d="M285 138 Q288 108 282 78" stroke="#5A9E6A" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+              <path d="M284 105 Q292 98 298 92" stroke="#5A9E6A" stroke-width="0.9" fill="none" stroke-linecap="round"/>
+              <ellipse cx="300" cy="90" rx="4" ry="2.5" fill="#4D8B5A" transform="rotate(20 300 90)"/>
+              <!-- Forget-me-not blooms — sky blue -->
+              <circle cx="282" cy="74" r="5" fill="rgba(120,180,240,0.75)"/>
+              <circle cx="282" cy="74" r="2.5" fill="rgba(255,240,140,0.8)"/>
+              <circle cx="276" cy="68" r="4" fill="rgba(130,185,245,0.65)"/>
+              <circle cx="276" cy="68" r="2" fill="rgba(255,240,140,0.7)"/>
+              <circle cx="288" cy="68" r="4.5" fill="rgba(110,175,235,0.7)"/>
+              <circle cx="288" cy="68" r="2.2" fill="rgba(255,240,140,0.75)"/>
+              <circle cx="280" cy="62" r="3.5" fill="rgba(140,190,250,0.55)"/>
+              <circle cx="280" cy="62" r="1.8" fill="rgba(255,240,140,0.6)"/>
+            </g>
+
+            <!-- Grass blades — richer green -->
+            <path d="M120 138 Q117 118 122 100" stroke="rgba(80,150,90,0.4)" stroke-width="1" fill="none" stroke-linecap="round"/>
+            <path d="M140 138 Q143 120 138 106" stroke="rgba(70,140,80,0.35)" stroke-width="0.9" fill="none" stroke-linecap="round"/>
+            <path d="M205 138 Q202 122 207 108" stroke="rgba(80,150,90,0.35)" stroke-width="0.9" fill="none" stroke-linecap="round"/>
+            <path d="M260 138 Q263 124 258 112" stroke="rgba(70,140,80,0.3)" stroke-width="0.8" fill="none" stroke-linecap="round"/>
+            <path d="M65 138 Q62 120 68 106" stroke="rgba(80,150,90,0.3)" stroke-width="0.8" fill="none" stroke-linecap="round"/>
+            <path d="M310 138 Q308 124 312 112" stroke="rgba(70,140,80,0.25)" stroke-width="0.7" fill="none" stroke-linecap="round"/>
+            <path d="M20 138 Q22 122 18 110" stroke="rgba(70,140,80,0.25)" stroke-width="0.7" fill="none" stroke-linecap="round"/>
+
+            <!-- Fireflies — warmer, brighter -->
+            <circle class="ot-firefly" cx="115" cy="58" r="2" fill="rgba(255,230,120,0.7)"/>
+            <circle class="ot-firefly ot-firefly-2" cx="210" cy="40" r="1.5" fill="rgba(255,200,240,0.65)"/>
+            <circle class="ot-firefly ot-firefly-3" cx="155" cy="68" r="1.8" fill="rgba(255,230,120,0.6)"/>
+          </svg>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- MICRO TOAST -->
+  <div class="micro-toast" id="micro-toast"></div>
+</div>
+
+<script>
+// ============ STATE ============
+let currentScreen = 'screen-auth';
+let userName = 'Manisha';
+let userAge = 25;
+let selectedIcon = 'sunflower';
+let moodData = {};
+let selectedFeeling = null;
+let selectedPetalDay = null;
+let streakCount = 0;
+
+const feelingColors = {
+  happy: '#F0C75E',
+  sad: '#B088C8',
+  neutral: '#E8A0BF',
+  angry: '#E07272',
+  stressed: '#E8945A',
+  anxious: '#7BA4CF'
+};
+const feelingNames = {
+  happy: 'Happy', sad: 'Sad', neutral: 'Neutral',
+  angry: 'Angry', stressed: 'Stressed', anxious: 'Anxious'
+};
+
+// Pre-fill some past days for demo
+const today = new Date().getDate();
+const demoFeelings = ['happy','neutral','stressed','happy','sad','happy','neutral','anxious','happy','stressed'];
+for (let i = 1; i < today && i <= 10; i++) {
+  moodData[i] = { feeling: demoFeelings[(i-1) % demoFeelings.length], note: '' };
+}
+streakCount = Math.min(today > 1 ? today - 1 : 0, 10);
+
+// ============ NAVIGATION ============
+function navigateTo(targetId) {
+  const current = document.getElementById(currentScreen);
+  const target = document.getElementById(targetId);
+
+  if (targetId === 'screen-ob-transition') {
+    current.classList.add('leaving-forward');
+    target.classList.add('fade-in');
+  } else {
+    current.classList.add('leaving-forward');
+    target.classList.add('entering-forward');
+  }
+
+  setTimeout(() => {
+    current.classList.remove('active','leaving-forward','leaving-back');
+    current.style.display = 'none';
+    target.classList.remove('entering-forward','entering-back','fade-in');
+    target.classList.add('active');
+    currentScreen = targetId;
+    onScreenEnter(targetId);
+  }, 460);
+}
+
+function goBack(targetId) {
+  const current = document.getElementById(currentScreen);
+  const target = document.getElementById(targetId);
+  current.classList.add('leaving-back');
+  target.classList.add('entering-back');
+  target.style.display = 'flex';
+
+  setTimeout(() => {
+    current.classList.remove('active','leaving-back');
+    current.style.display = 'none';
+    target.classList.remove('entering-back');
+    target.classList.add('active');
+    currentScreen = targetId;
+  }, 360);
+}
+
+function onScreenEnter(id) {
+  if (id === 'screen-ob-disclaimer') {
+    const nameInput = document.getElementById('user-name');
+    if (nameInput.value.trim()) userName = nameInput.value.trim();
+    document.getElementById('disclaimer-title').textContent = `You're all set, ${userName}.`;
+  }
+  if (id === 'screen-home') {
+    const nameInput = document.getElementById('user-name');
+    if (nameInput.value.trim()) userName = nameInput.value.trim();
+    updateGreeting();
+    buildMoodGarden();
+    updateStreak();
+    spawnParticles();
+  }
+  if (id === 'screen-one-thing') {
+    otOnEnter();
+  }
+  // Stagger chips
+  const screen = document.getElementById(id);
+  const chips = screen.querySelectorAll('.chip, .card, .stacked-card, .icon-cell');
+  chips.forEach((chip, i) => {
+    chip.style.opacity = '0';
+    chip.style.transform = 'translateY(8px)';
+    setTimeout(() => {
+      chip.style.transition = 'opacity 300ms cubic-bezier(0,0,0.2,1), transform 300ms cubic-bezier(0,0,0.2,1)';
+      chip.style.opacity = '1';
+      chip.style.transform = 'translateY(0)';
+    }, 50 * i);
+  });
+}
+
+// ============ CHIP INTERACTIONS ============
+function singleChip(el, groupId) {
+  const group = document.getElementById(groupId);
+  group.querySelectorAll('.chip').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  if (groupId === 'occupation-chips') {
+    document.getElementById('other-occupation').style.display = 'none';
+  }
+}
+
+function selectOther(el) {
+  const group = document.getElementById('occupation-chips');
+  group.querySelectorAll('.chip').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  const input = document.getElementById('other-occupation');
+  input.style.display = 'block';
+  input.focus();
+}
+
+function multiChip(el) {
+  el.classList.toggle('selected');
+}
+
+function toggleCard(el) {
+  el.classList.toggle('selected');
+}
+
+function singleStack(el, groupId) {
+  const group = document.getElementById(groupId);
+  group.querySelectorAll('.stacked-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+function toggleDay(el) {
+  el.classList.toggle('selected');
+}
+
+// Trigger chips (heavy stuff) with max + exclusive
+function triggerChip(el, max) {
+  const container = el.parentElement;
+  const exclusive = container.querySelector('[data-exclusive]');
+
+  if (el.hasAttribute('data-exclusive')) {
+    okayChip(el);
+    return;
+  }
+
+  if (exclusive) exclusive.classList.remove('trigger-selected','selected');
+
+  if (el.classList.contains('trigger-selected')) {
+    el.classList.remove('trigger-selected');
+  } else {
+    const selected = container.querySelectorAll('.trigger-selected');
+    if (selected.length >= max) {
+      showToast('Pick up to 3 — tap one to deselect');
+      return;
+    }
+    el.classList.add('trigger-selected');
+  }
+
+  // Dim unselected if at max
+  const selectedCount = container.querySelectorAll('.trigger-selected').length;
+  container.querySelectorAll('.chip').forEach(c => {
+    if (!c.classList.contains('trigger-selected') && !c.hasAttribute('data-exclusive')) {
+      c.classList.toggle('dimmed', selectedCount >= max);
+    }
+  });
+}
+
+function okayChip(el) {
+  const container = el.parentElement;
+  container.querySelectorAll('.chip').forEach(c => {
+    c.classList.remove('trigger-selected','dimmed');
+  });
+  el.classList.toggle('trigger-selected');
+}
+
+// ============ NAME VALIDATION ============
+function validateName(input) {
+  const val = input.value;
+  const errorEl = document.getElementById('name-error');
+  const isValid = /^[A-Za-z\s]*$/.test(val);
+
+  if (!isValid) {
+    input.value = val.replace(/[^A-Za-z\s]/g, '');
+    input.classList.add('input-error');
+    errorEl.style.display = 'block';
+    setTimeout(() => {
+      input.classList.remove('input-error');
+      errorEl.style.display = 'none';
+    }, 2000);
+  } else {
+    input.classList.remove('input-error');
+    errorEl.style.display = 'none';
+  }
+}
+
+// ============ AGE PICKER ============
+function changeAge(delta) {
+  userAge = Math.max(18, Math.min(80, userAge + delta));
+  document.getElementById('age-display').textContent = userAge;
+}
+
+// ============ ICON PICKER ============
+function pickIcon(el, icon) {
+  document.querySelectorAll('.icon-cell').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedIcon = icon;
+
+  const emojiMap = {
+    sunflower: '&#127803;', tree: '&#127795;',
+    butterfly: '&#129419;', jar: '&#129505;'
+  };
+  document.getElementById('disclaimer-icon').innerHTML = emojiMap[icon] || '&#127803;';
+}
+
+// ============ CHECKBOX ============
+function toggleCheckbox() {
+  const cb = document.getElementById('disclaimer-check');
+  cb.classList.toggle('checked');
+  const isChecked = cb.classList.contains('checked');
+  cb.innerHTML = isChecked ? '&#10003;' : '';
+  document.getElementById('start-btn').disabled = !isChecked;
+}
+
+// ============ START APP ============
+function startApp() {
+  const icon = document.getElementById('disclaimer-icon');
+  icon.classList.add('celebrate');
+  setTimeout(() => navigateTo('screen-home'), 800);
+}
+
+// ============ HOME SCREEN ============
+function spawnParticles() {
+  const container = document.getElementById('particles-container');
+  if (container.children.length > 0) return;
+
+  const purples = [
+    'rgba(200,180,240,0.5)',
+    'rgba(230,210,255,0.4)',
+    'rgba(255,255,255,0.35)',
+    'rgba(220,190,250,0.45)',
+    'rgba(180,140,230,0.4)',
+    'rgba(240,220,255,0.35)',
+  ];
+
+  for (let i = 0; i < 25; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    const size = 2 + Math.random() * 4;
+    p.style.width = size + 'px';
+    p.style.height = size + 'px';
+    p.style.left = (Math.random() * 100) + '%';
+    p.style.bottom = '-10px';
+    p.style.background = purples[Math.floor(Math.random() * purples.length)];
+    p.style.setProperty('--drift', (Math.random() * 40 - 20) + 'px');
+    p.style.animationDuration = (20 + Math.random() * 25) + 's';
+    p.style.animationDelay = (Math.random() * 20) + 's';
+    container.appendChild(p);
+  }
+
+  for (let i = 0; i < 12; i++) {
+    const s = document.createElement('div');
+    s.className = 'particle-shimmer';
+    s.style.left = (10 + Math.random() * 80) + '%';
+    s.style.top = (10 + Math.random() * 80) + '%';
+    s.style.background = purples[Math.floor(Math.random() * purples.length)];
+    s.style.animationDuration = (3 + Math.random() * 5) + 's';
+    s.style.animationDelay = (Math.random() * 8) + 's';
+    container.appendChild(s);
+  }
+}
+
+function updateGreeting() {
+  const hour = new Date().getHours();
+  let bgClass = 'morning';
+  let isNight = false;
+
+  if (hour >= 5 && hour < 12) {
+    bgClass = 'morning';
+  } else if (hour >= 12 && hour < 17) {
+    bgClass = 'afternoon';
+  } else if (hour >= 17 && hour < 21) {
+    bgClass = 'evening';
+  } else {
+    bgClass = 'night';
+    isNight = true;
+  }
+
+  document.getElementById('home-greeting-text').innerHTML = `I'm here, <span class="greeting-name">${userName}</span>`;
+
+  const bg = document.getElementById('home-bg');
+  bg.className = 'home-bg ' + bgClass;
+
+  const screen = document.getElementById('screen-home');
+  screen.classList.toggle('night', isNight);
+}
+
+
+function updateStreak() {
+  const el = document.getElementById('streak-counter');
+  const isMilestone = [7,14,30].includes(streakCount);
+  let text = `&#128293; Day ${streakCount}`;
+  if (streakCount === 7) text += ' — one week!';
+  if (streakCount === 14) text += ' — 2 weeks strong';
+  if (streakCount === 30) text += ' — a full month';
+  el.innerHTML = text;
+  el.className = 'streak-counter' + (isMilestone ? ' milestone' : '');
+}
+
+// ============ MOOD GARDEN — ALL ICONS ============
+const NS = 'http://www.w3.org/2000/svg';
+const DAYS_IN_MONTH = new Date(2026, 6, 0).getDate();
+
+function getDayLetter(day) {
+  return ['S','M','T','W','T','F','S'][new Date(2026, 5, day).getDay()];
+}
+
+function dayState(day) {
+  const isFilled = !!moodData[day];
+  const isToday = day === today;
+  const isFuture = day > today;
+  let fill = 'rgba(255,255,255,0.08)', opacity = 1, stroke = 'rgba(200,180,230,0.3)', textFill = 'rgba(200,190,220,0.5)', letterFill = 'rgba(200,190,220,0.35)';
+  if (isFilled) { fill = feelingColors[moodData[day].feeling]; stroke = 'rgba(255,255,255,0.15)'; textFill = 'rgba(255,255,255,0.8)'; letterFill = 'rgba(255,255,255,0.5)'; }
+  else if (isToday) { fill = 'rgba(255,255,255,0.15)'; stroke = '#8E7AB5'; }
+  else if (isFuture) { opacity = 0.2; stroke = 'rgba(200,180,230,0.15)'; }
+  return { isFilled, isToday, isFuture, fill, opacity, stroke, textFill, letterFill, pulse: isToday && !isFilled };
+}
+
+function makeSVG(vb) {
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('viewBox', vb || '0 0 360 360');
+  svg.setAttribute('class', 'mood-garden-svg');
+  return svg;
+}
+
+function addText(parent, x, y, text, size, fill, cls, rot) {
+  const t = document.createElementNS(NS, 'text');
+  t.setAttribute('x', x); t.setAttribute('y', y);
+  t.setAttribute('text-anchor', 'middle');
+  t.setAttribute('dominant-baseline', 'middle');
+  t.setAttribute('font-size', size);
+  t.setAttribute('fill', fill);
+  t.setAttribute('class', cls);
+  if (rot) t.setAttribute('transform', rot);
+  t.textContent = text;
+  parent.appendChild(t);
+}
+
+function buildMoodGarden() {
+  const builders = { sunflower: buildSunflower, tree: buildTree, butterfly: buildButterfly, jar: buildJar };
+  (builders[selectedIcon] || buildSunflower)();
+}
+
+// ──────────── SUNFLOWER (Bloom) ────────────
+function buildSunflower() {
+  const garden = document.getElementById('mood-garden'); garden.innerHTML = '';
+  const svg = makeSVG(); const cx = 180, cy = 180;
+
+  const defs = document.createElementNS(NS, 'defs');
+
+  // Center gradient — warm amber to deep brown with highlight
+  const cg = document.createElementNS(NS, 'radialGradient');
+  cg.setAttribute('id', 'sfCenter');
+  cg.setAttribute('cx', '0.42'); cg.setAttribute('cy', '0.38');
+  [['0%','#7A6030'],['30%','#5C4420'],['65%','#3D2E15'],['100%','#221808']].forEach(([o,c]) => {
+    const s = document.createElementNS(NS,'stop'); s.setAttribute('offset',o); s.setAttribute('stop-color',c); cg.appendChild(s);
+  });
+  defs.appendChild(cg);
+
+  // Drop shadow filter for the whole flower — lifts it off the page
+  const dropF = document.createElementNS(NS, 'filter');
+  dropF.setAttribute('id', 'flowerShadow');
+  dropF.setAttribute('x', '-15%'); dropF.setAttribute('y', '-10%');
+  dropF.setAttribute('width', '130%'); dropF.setAttribute('height', '130%');
+  dropF.innerHTML = `
+    <feDropShadow dx="0" dy="4" stdDeviation="8" flood-color="rgba(0,0,0,0.35)"/>
+  `;
+  defs.appendChild(dropF);
+
+  // Inner shadow for petal base — dark where petals tuck under the center
+  const baseShG = document.createElementNS(NS, 'radialGradient');
+  baseShG.setAttribute('id', 'petalBaseShadow');
+  [['60%','rgba(0,0,0,0)'],['82%','rgba(0,0,0,0.25)'],['100%','rgba(0,0,0,0.5)']].forEach(([o,c]) => {
+    const s = document.createElementNS(NS,'stop'); s.setAttribute('offset',o); s.setAttribute('stop-color', 'black');
+    s.setAttribute('stop-opacity', o === '60%' ? '0' : o === '82%' ? '0.25' : '0.45');
+    baseShG.appendChild(s);
+  });
+  defs.appendChild(baseShG);
+
+  // Highlight gradient for center dome effect
+  const centerHL = document.createElementNS(NS, 'radialGradient');
+  centerHL.setAttribute('id', 'centerHighlight');
+  centerHL.setAttribute('cx', '0.4'); centerHL.setAttribute('cy', '0.35');
+  [['0%','rgba(255,220,140,0.3)'],['40%','rgba(255,200,100,0.08)'],['100%','rgba(0,0,0,0)']].forEach(([o,c]) => {
+    const s = document.createElementNS(NS,'stop'); s.setAttribute('offset',o); s.setAttribute('stop-color',c); centerHL.appendChild(s);
+  });
+  defs.appendChild(centerHL);
+
+  // Seed spiral pattern
+  const seedG = document.createElementNS(NS, 'g');
+  seedG.setAttribute('id', 'sfSeeds');
+  const goldenAngle = 137.508;
+  for (let i = 0; i < 100; i++) {
+    const r = Math.sqrt(i) * 4.6;
+    const theta = i * goldenAngle * (Math.PI / 180);
+    const sx = cx + r * Math.cos(theta);
+    const sy = cy + r * Math.sin(theta);
+    if (Math.sqrt((sx-cx)**2+(sy-cy)**2) > 44) continue;
+    const sd = document.createElementNS(NS, 'circle');
+    sd.setAttribute('cx', sx.toFixed(1)); sd.setAttribute('cy', sy.toFixed(1));
+    sd.setAttribute('r', (1.0 + i * 0.018).toFixed(1));
+    sd.setAttribute('fill', i % 3 === 0 ? 'rgba(218,180,90,0.5)' : 'rgba(140,100,40,0.4)');
+    seedG.appendChild(sd);
+  }
+  defs.appendChild(seedG);
+  svg.appendChild(defs);
+
+  // Wrap entire flower in a group with drop shadow
+  const flowerG = document.createElementNS(NS, 'g');
+  flowerG.setAttribute('filter', 'url(#flowerShadow)');
+
+  // Petal geometry — two overlapping rings like a real sunflower
+  const innerR = 48;
+  const outerPetals = DAYS_IN_MONTH;
+  const ringData = [];
+
+  for (let day = 1; day <= outerPetals; day++) {
+    const angle = ((day - 1) / outerPetals) * 360 - 90;
+    const isOdd = day % 2 === 1;
+    // Front ring: longer, wider. Back ring: shorter, slightly narrower — creates overlap depth
+    const petalLen = isOdd ? 78 : 88;
+    const petalW = isOdd ? 30 : 26;
+    const baseR = innerR - 2;
+    ringData.push({ day, angle, petalLen, petalW, baseR, isOdd });
+  }
+
+  // Seeded random for consistent natural variation per day
+  function seededRand(seed) { let x = Math.sin(seed * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
+
+  // Draw back ring (even) then front ring (odd) for natural overlap
+  [...ringData.filter(p => !p.isOdd), ...ringData.filter(p => p.isOdd)].forEach(({ day, angle, petalLen, petalW, baseR, isOdd }, idx) => {
+    const s = dayState(day);
+    const g = document.createElementNS(NS, 'g');
+    g.setAttribute('class', 'petal-group');
+    const rot = angle + 90;
+    g.style.setProperty('--base-rot', `${rot}deg`);
+    g.style.setProperty('--sway-dur', `${3.5 + seededRand(day * 3) * 4}s`);
+    g.style.setProperty('--sway-delay', `${idx * -0.2}s`);
+    g.style.setProperty('--sway-amt', `${1.5 + seededRand(day * 7) * 2}deg`);
+    g.dataset.day = day;
+    g.style.cursor = s.isFuture ? 'default' : 'pointer';
+
+    // Natural variation per petal
+    const r0 = seededRand(day);
+    const h = petalLen * (0.93 + r0 * 0.14);
+    const maxW = petalW * (0.9 + seededRand(day * 2) * 0.2);
+    const asym = (seededRand(day * 5) - 0.5) * maxW * 0.18;
+
+    const tipY = cy - baseR - h;
+    const baseY = cy - baseR + 4;
+    const baseW = maxW * 0.22;
+    const tipRound = maxW * (0.25 + seededRand(day * 9) * 0.15);
+
+    // Widest point sits ~55-65% from base (like a real petal)
+    const bellyPct = 0.55 + seededRand(day * 13) * 0.1;
+    const bellyY = baseY - h * bellyPct;
+    const bellyWL = maxW * 0.5 + asym;
+    const bellyWR = maxW * 0.5 - asym;
+
+    // Slight edge wobble for organic feel
+    const wobL = (seededRand(day * 17) - 0.5) * 3;
+    const wobR = (seededRand(day * 19) - 0.5) * 3;
+    const tipOff = (seededRand(day * 23) - 0.5) * 2.5;
+
+    // Spade-shaped petal: narrow base → wide belly → rounded tip
+    const p = document.createElementNS(NS, 'path');
+    p.setAttribute('d', [
+      `M ${cx - baseW} ${baseY}`,
+      // Left edge: base narrows out then swells to belly
+      `C ${cx - baseW * 1.5} ${baseY - h * 0.12}, ${cx - bellyWL + wobL} ${bellyY + h * 0.18}, ${cx - bellyWL} ${bellyY}`,
+      // Left edge: belly curves inward toward rounded tip
+      `C ${cx - bellyWL * 0.92} ${bellyY - h * 0.16}, ${cx - tipRound} ${tipY + h * 0.06}, ${cx + tipOff} ${tipY}`,
+      // Right edge: tip curves out to belly (mirrored with asymmetry)
+      `C ${cx + tipRound} ${tipY + h * 0.06}, ${cx + bellyWR * 0.92} ${bellyY - h * 0.16}, ${cx + bellyWR} ${bellyY + wobR}`,
+      // Right edge: belly narrows back to base
+      `C ${cx + bellyWR - wobR} ${bellyY + h * 0.18}, ${cx + baseW * 1.5} ${baseY - h * 0.12}, ${cx + baseW} ${baseY}`,
+      // Close with subtle inward pinch at base
+      `Q ${cx} ${baseY + 4}, ${cx - baseW} ${baseY} Z`
+    ].join(' '));
+
+    // Per-petal gradient: darker at base, richer in belly, lighter at tip
+    if (s.isFilled) {
+      const gId = `pg${day}`;
+      const lg = document.createElementNS(NS, 'linearGradient');
+      lg.setAttribute('id', gId);
+      lg.setAttribute('x1', '0.5'); lg.setAttribute('y1', '1');
+      lg.setAttribute('x2', '0.5'); lg.setAttribute('y2', '0');
+      [['0%', s.fill, '0.45'], ['30%', s.fill, '0.95'], ['55%', s.fill, '1'], ['80%', s.fill, '0.88'], ['100%', s.fill, '0.55']].forEach(([o, c, op]) => {
+        const st = document.createElementNS(NS, 'stop');
+        st.setAttribute('offset', o); st.setAttribute('stop-color', c); st.setAttribute('stop-opacity', op); lg.appendChild(st);
+      });
+      defs.appendChild(lg);
+      p.setAttribute('fill', `url(#${gId})`);
+    } else {
+      p.setAttribute('fill', s.fill);
+      p.setAttribute('fill-opacity', s.opacity);
+    }
+    p.setAttribute('stroke', s.stroke);
+    p.setAttribute('stroke-width', '0.4');
+    p.setAttribute('class', 'petal-path' + (s.pulse ? ' today-pulse' : ''));
+    g.appendChild(p);
+
+    // Directional light — petal angle relative to light source (top-left, ~315°)
+    const petalAngleDeg = (angle + 90 + 360) % 360;
+    const lightAngle = 315;
+    const angleDiff = Math.abs(((petalAngleDeg - lightAngle + 540) % 360) - 180);
+    const lightFactor = 1 - angleDiff / 180; // 1 = facing light, 0 = facing away
+
+    // Light-side highlight — bright curved streak
+    if (lightFactor > 0.3) {
+      const hl = document.createElementNS(NS, 'path');
+      hl.setAttribute('d', [
+        `M ${cx + tipOff - 1} ${tipY + h * 0.1}`,
+        `Q ${cx - bellyWL * 0.22} ${bellyY + h * 0.02}, ${cx - baseW * 0.3} ${baseY - h * 0.1}`
+      ].join(' '));
+      const hlAlpha = (0.08 + lightFactor * 0.18).toFixed(2);
+      hl.setAttribute('stroke', `rgba(255,255,255,${hlAlpha})`);
+      hl.setAttribute('stroke-width', `${1 + lightFactor * 1.2}`);
+      hl.setAttribute('stroke-linecap', 'round');
+      hl.setAttribute('fill', 'none');
+      g.appendChild(hl);
+    }
+
+    // Shadow-side edge — dark stroke along right edge for curvature
+    if (lightFactor < 0.6) {
+      const sh = document.createElementNS(NS, 'path');
+      sh.setAttribute('d', [
+        `M ${cx + tipOff + 1} ${tipY + h * 0.12}`,
+        `Q ${cx + bellyWR * 0.6} ${bellyY + h * 0.03}, ${cx + baseW * 0.8} ${baseY - h * 0.06}`
+      ].join(' '));
+      const shAlpha = (0.04 + (1 - lightFactor) * 0.12).toFixed(2);
+      sh.setAttribute('stroke', `rgba(0,0,0,${shAlpha})`);
+      sh.setAttribute('stroke-width', '1.8');
+      sh.setAttribute('stroke-linecap', 'round');
+      sh.setAttribute('fill', 'none');
+      g.appendChild(sh);
+    }
+
+    // Day number and letter — positioned in the wide belly area
+    const textY = bellyY + h * 0.06;
+    addText(g, cx, textY, day, '9', s.textFill, 'petal-text', `rotate(${-(rot)},${cx},${textY})`);
+    const letterY = bellyY + h * 0.22;
+    addText(g, cx, letterY, getDayLetter(day), '7', s.letterFill, 'petal-day-letter', `rotate(${-(rot)},${cx},${letterY})`);
+
+    g.addEventListener('click', () => onPetalClick(day));
+    flowerG.appendChild(g);
+  });
+
+  // Dark shadow ring under center — petals tuck beneath
+  const baseShadow = document.createElementNS(NS, 'circle');
+  baseShadow.setAttribute('cx', cx); baseShadow.setAttribute('cy', cy); baseShadow.setAttribute('r', innerR + 8);
+  baseShadow.setAttribute('fill', 'url(#petalBaseShadow)');
+  flowerG.appendChild(baseShadow);
+
+  // Outer glow ring — warm halo
+  const glow = document.createElementNS(NS, 'circle');
+  glow.setAttribute('cx', cx); glow.setAttribute('cy', cy); glow.setAttribute('r', innerR + 3);
+  glow.setAttribute('fill', 'none'); glow.setAttribute('stroke', 'rgba(160,120,40,0.2)'); glow.setAttribute('stroke-width', '6');
+  glow.setAttribute('class', 'center-glow');
+  flowerG.appendChild(glow);
+
+  // Main center disc
+  const center = document.createElementNS(NS, 'circle');
+  center.setAttribute('cx', cx); center.setAttribute('cy', cy); center.setAttribute('r', innerR);
+  center.setAttribute('fill', 'url(#sfCenter)');
+  center.setAttribute('class', 'sunflower-center');
+  flowerG.appendChild(center);
+
+  // Fibonacci seed spirals
+  const seedUse = document.createElementNS(NS, 'use');
+  seedUse.setAttribute('href', '#sfSeeds');
+  seedUse.setAttribute('class', 'seed-group');
+  flowerG.appendChild(seedUse);
+
+  // Dome highlight on center — 3D bulge
+  const dome = document.createElementNS(NS, 'circle');
+  dome.setAttribute('cx', cx); dome.setAttribute('cy', cy); dome.setAttribute('r', innerR - 2);
+  dome.setAttribute('fill', 'url(#centerHighlight)');
+  flowerG.appendChild(dome);
+
+  // Subtle rim
+  const rim = document.createElementNS(NS, 'circle');
+  rim.setAttribute('cx', cx); rim.setAttribute('cy', cy); rim.setAttribute('r', innerR);
+  rim.setAttribute('fill', 'none'); rim.setAttribute('stroke', 'rgba(180,140,50,0.25)'); rim.setAttribute('stroke-width', '1.2');
+  flowerG.appendChild(rim);
+
+  svg.appendChild(flowerG);
+  garden.appendChild(svg);
+}
+
+// ──────────── TREE / FLOWERING VINE (Grow) ────────────
+function buildTree() {
+  const garden = document.getElementById('mood-garden'); garden.innerHTML = '';
+  const svg = makeSVG('0 0 360 400');
+
+  // Flower data: [x, y, rotation, branchFromX, branchFromY]
+  // Positioned to grow from central stem outward, like the inspiration image
+  const flowers = [
+    // Top crown
+    [180, 22, 0,     180, 48],
+    [145, 35, -20,   165, 55],
+    [218, 32, 18,    198, 52],
+    // Upper branches
+    [108, 55, -30,   148, 68],
+    [255, 52, 25,    215, 65],
+    // Row 3
+    [75, 82, -35,    130, 88],
+    [285, 78, 30,    232, 85],
+    [140, 80, -10,   165, 90],
+    [225, 78, 12,    198, 88],
+    // Row 4
+    [55, 118, -40,   110, 115],
+    [305, 115, 35,   250, 112],
+    [120, 112, -15,  155, 118],
+    [242, 110, 15,   208, 116],
+    // Row 5
+    [48, 158, -38,   100, 150],
+    [312, 155, 32,   260, 148],
+    [110, 152, -12,  150, 155],
+    [252, 150, 14,   212, 153],
+    // Row 6
+    [42, 200, -35,   95, 195],
+    [318, 198, 30,   265, 193],
+    [105, 195, -10,  148, 198],
+    [258, 193, 12,   215, 196],
+    // Row 7
+    [50, 245, -32,   100, 240],
+    [310, 242, 28,   260, 238],
+    [112, 240, -8,   150, 242],
+    [250, 238, 10,   212, 240],
+    // Row 8
+    [58, 288, -28,   108, 285],
+    [302, 285, 25,   252, 282],
+    [118, 282, -6,   152, 284],
+    [244, 280, 8,    210, 282],
+    // Bottom
+    [70, 330, -22,   120, 328],
+    [290, 328, 20,   240, 326]
+  ];
+
+  // Draw main stem
+  const stem = document.createElementNS(NS, 'path');
+  stem.setAttribute('d', 'M 180 390 C 178 340, 182 300, 180 260 C 178 220, 182 180, 180 140 C 178 100, 180 60, 180 25');
+  stem.setAttribute('stroke', 'rgba(160,200,150,0.4)'); stem.setAttribute('stroke-width', '4');
+  stem.setAttribute('fill', 'none'); stem.setAttribute('stroke-linecap', 'round');
+  svg.appendChild(stem);
+
+  // Draw branches to each flower
+  flowers.forEach(f => {
+    const [fx, fy, , bx, by] = f;
+    const midX = (fx + bx) / 2 + (fx < 180 ? -8 : 8);
+    const midY = (fy + by) / 2 - 5;
+    const branch = document.createElementNS(NS, 'path');
+    branch.setAttribute('d', `M ${bx} ${by} Q ${midX} ${midY}, ${fx} ${fy}`);
+    branch.setAttribute('stroke', 'rgba(160,200,150,0.3)'); branch.setAttribute('stroke-width', '1.5');
+    branch.setAttribute('fill', 'none'); branch.setAttribute('stroke-linecap', 'round');
+    svg.appendChild(branch);
+  });
+
+  // Small decorative leaves along stems
+  const leafSpots = [
+    [172,70,-40],[190,90,35],[168,130,-30],[192,150,40],[170,190,-35],
+    [190,210,30],[172,250,-25],[188,270,35],[174,310,-30],[186,340,28],
+    [168,360,-20],[192,375,22]
+  ];
+  leafSpots.forEach(([lx, ly, lr]) => {
+    const leaf = document.createElementNS(NS, 'path');
+    leaf.setAttribute('d', `M 0 0 C -3 -4, -2 -10, 0 -12 C 2 -10, 3 -4, 0 0 Z`);
+    leaf.setAttribute('transform', `translate(${lx},${ly}) rotate(${lr})`);
+    leaf.setAttribute('fill', 'rgba(160,200,150,0.25)'); leaf.setAttribute('opacity', '1');
+    svg.appendChild(leaf);
+  });
+
+  // Draw flowers
+  for (let day = 1; day <= DAYS_IN_MONTH; day++) {
+    const st = dayState(day);
+    const fdata = flowers[(day - 1) % flowers.length];
+    const fx = fdata[0], fy = fdata[1], frot = fdata[2];
+    const g = document.createElementNS(NS, 'g');
+    g.dataset.day = day; g.style.cursor = st.isFuture ? 'default' : 'pointer';
+
+    const flowerG = document.createElementNS(NS, 'g');
+    flowerG.setAttribute('transform', `translate(${fx},${fy}) rotate(${frot})`);
+
+    // 4 rounded petals spreading from center — like the inspiration
+    const petalAngles = [-55, -20, 15, 50];
+    const petalSize = 11;
+    petalAngles.forEach(pa => {
+      const pr = pa * Math.PI / 180;
+      const px = Math.sin(pr) * petalSize * 0.6;
+      const py = -Math.cos(pr) * petalSize * 0.6;
+      const petal = document.createElementNS(NS, 'ellipse');
+      petal.setAttribute('cx', px);
+      petal.setAttribute('cy', py - 4);
+      petal.setAttribute('rx', String(petalSize * 0.48));
+      petal.setAttribute('ry', String(petalSize * 0.72));
+      petal.setAttribute('transform', `rotate(${pa}, ${px}, ${py - 4})`);
+      petal.setAttribute('fill', st.fill);
+      petal.setAttribute('fill-opacity', st.opacity);
+      petal.setAttribute('stroke', st.isFilled ? '#00000020' : st.stroke);
+      petal.setAttribute('stroke-width', '0.5');
+      petal.setAttribute('class', 'petal-path' + (st.pulse ? ' today-pulse' : ''));
+      flowerG.appendChild(petal);
+    });
+
+    // Center circle
+    const center = document.createElementNS(NS, 'circle');
+    center.setAttribute('cx', '0'); center.setAttribute('cy', '-2');
+    center.setAttribute('r', '3');
+    center.setAttribute('fill', st.isFilled ? 'rgba(60,40,80,0.6)' : 'rgba(200,190,230,0.2)');
+    center.setAttribute('stroke', st.isFilled ? 'rgba(255,255,255,0.15)' : 'rgba(200,190,230,0.3)');
+    center.setAttribute('stroke-width', '0.5');
+    flowerG.appendChild(center);
+
+    g.appendChild(flowerG);
+
+    // Day number below flower
+    addText(g, fx, fy + 14, day, '8', st.textFill, 'petal-text');
+
+    g.addEventListener('click', () => onPetalClick(day));
+    svg.appendChild(g);
+  }
+
+  garden.appendChild(svg);
+}
+
+// ──────────── BUTTERFLY (Transform) — Monarch style ────────────
+function buildButterfly() {
+  const garden = document.getElementById('mood-garden'); garden.innerHTML = '';
+  const svg = makeSVG();
+  const cx = 180, cy = 185;
+
+  // Wing outlines — dark framework (drawn AFTER sections so it overlays)
+  // We'll draw sections first, then overlay the dark wing structure
+
+  // Left wing sections (days 1-15) — arranged in wing shape
+  const leftSections = [
+    // Upper wing (larger sections at top)
+    {d:'M 170 130 L 130 80 L 95 75 L 80 95 L 110 115 L 155 130 Z'},
+    {d:'M 170 130 L 155 130 L 110 115 L 80 95 L 60 110 L 55 140 L 100 145 Z'},
+    {d:'M 170 135 L 100 145 L 55 140 L 42 165 L 80 170 L 140 155 Z'},
+    {d:'M 170 140 L 140 155 L 80 170 L 42 165 L 38 195 L 130 180 Z'},
+    {d:'M 130 80 L 100 55 L 65 55 L 55 75 L 95 75 Z'},
+    {d:'M 100 55 L 80 35 L 50 40 L 48 60 L 65 55 Z'},
+    {d:'M 80 35 L 95 15 L 130 12 L 130 30 L 100 35 Z'},
+    {d:'M 130 12 L 165 18 L 170 50 L 130 55 L 130 30 Z'},
+    // Lower wing
+    {d:'M 170 195 L 130 180 L 38 195 L 42 220 L 90 215 Z'},
+    {d:'M 170 200 L 90 215 L 42 220 L 50 248 L 100 240 Z'},
+    {d:'M 170 210 L 100 240 L 50 248 L 65 272 L 110 260 Z'},
+    {d:'M 170 218 L 110 260 L 65 272 L 85 292 L 125 275 Z'},
+    {d:'M 170 225 L 125 275 L 85 292 L 110 308 L 145 288 Z'},
+    {d:'M 170 232 L 145 288 L 110 308 L 140 320 L 160 298 Z'},
+    {d:'M 170 238 L 160 298 L 140 320 L 170 325 L 172 295 Z'},
+  ];
+
+  // Right wing — mirrored manually
+  const rightSections = [
+    {d:'M 190 130 L 230 80 L 265 75 L 280 95 L 250 115 L 205 130 Z'},
+    {d:'M 190 130 L 205 130 L 250 115 L 280 95 L 300 110 L 305 140 L 260 145 Z'},
+    {d:'M 190 135 L 260 145 L 305 140 L 318 165 L 280 170 L 220 155 Z'},
+    {d:'M 190 140 L 220 155 L 280 170 L 318 165 L 322 195 L 230 180 Z'},
+    {d:'M 230 80 L 260 55 L 295 55 L 305 75 L 265 75 Z'},
+    {d:'M 260 55 L 280 35 L 310 40 L 312 60 L 295 55 Z'},
+    {d:'M 280 35 L 265 15 L 230 12 L 230 30 L 260 35 Z'},
+    {d:'M 230 12 L 195 18 L 190 50 L 230 55 L 230 30 Z'},
+    {d:'M 190 195 L 230 180 L 322 195 L 318 220 L 270 215 Z'},
+    {d:'M 190 200 L 270 215 L 318 220 L 310 248 L 260 240 Z'},
+    {d:'M 190 210 L 260 240 L 310 248 L 295 272 L 250 260 Z'},
+    {d:'M 190 218 L 250 260 L 295 272 L 275 292 L 235 275 Z'},
+    {d:'M 190 225 L 235 275 L 275 292 L 250 308 L 215 288 Z'},
+    {d:'M 190 232 L 215 288 L 250 308 L 220 320 L 200 298 Z'},
+    {d:'M 190 238 L 200 298 L 220 320 L 190 325 L 188 295 Z'},
+  ];
+
+  // Draw all wing sections
+  const allSections = [];
+  for (let i = 0; i < 15; i++) allSections.push({day: i+1, path: leftSections[i]});
+  for (let i = 0; i < 15 && (i+16) <= DAYS_IN_MONTH; i++) allSections.push({day: i+16, path: rightSections[i]});
+
+  for (const sec of allSections) {
+    const s = dayState(sec.day);
+    const g = document.createElementNS(NS,'g'); g.dataset.day = sec.day; g.style.cursor = s.isFuture?'default':'pointer';
+    const p = document.createElementNS(NS,'path');
+    p.setAttribute('d', sec.path.d);
+    p.setAttribute('fill', s.fill); p.setAttribute('fill-opacity', s.opacity);
+    p.setAttribute('stroke', 'rgba(200,190,230,0.3)'); p.setAttribute('stroke-width', '1.5');
+    p.setAttribute('stroke-linejoin', 'round');
+    p.setAttribute('class','petal-path'+(s.pulse?' today-pulse':''));
+    g.appendChild(p);
+
+    // Find centroid for text
+    const nums = sec.path.d.match(/\d+\.?\d*/g).map(Number);
+    let sumX=0,sumY=0,cnt=0;
+    for(let i=0;i<nums.length;i+=2){sumX+=nums[i];sumY+=nums[i+1];cnt++;}
+    addText(g,sumX/cnt,sumY/cnt,sec.day,'9','#fff','petal-text');
+
+    g.addEventListener('click',()=>onPetalClick(sec.day)); svg.appendChild(g);
+  }
+
+  // Day 31 on body
+  if (DAYS_IN_MONTH >= 31) {
+    const s31 = dayState(31);
+    const g31 = document.createElementNS(NS,'g'); g31.dataset.day=31; g31.style.cursor=s31.isFuture?'default':'pointer';
+    const bd = document.createElementNS(NS,'ellipse');
+    bd.setAttribute('cx',cx); bd.setAttribute('cy',cy+10); bd.setAttribute('rx','10'); bd.setAttribute('ry','14');
+    bd.setAttribute('fill',s31.fill); bd.setAttribute('fill-opacity',s31.opacity);
+    bd.setAttribute('stroke','#2A2220'); bd.setAttribute('stroke-width','2');
+    bd.setAttribute('class','petal-path'+(s31.pulse?' today-pulse':''));
+    g31.appendChild(bd);
+    addText(g31,cx,cy+10,31,'8','#fff','petal-text');
+    g31.addEventListener('click',()=>onPetalClick(31)); svg.appendChild(g31);
+  }
+
+  // Dark wing border overlay
+  const wingBorder = document.createElementNS(NS,'path');
+  wingBorder.setAttribute('d',`
+    M ${cx} ${cy-55} Q ${cx-40} ${cy-80}, ${cx-50} ${cy-120} Q ${cx-55} ${cy-145}, ${cx-50} ${cy-170}
+    Q ${cx-40} ${cy-168}, ${cx-85} ${cy-150} Q ${cx-130} ${cy-130}, ${cx-145} ${cy-95}
+    Q ${cx-148} ${cy-55}, ${cx-142} ${cy-20} Q ${cx-135} ${cy+15}, ${cx-100} ${cy+50}
+    Q ${cx-70} ${cy+75}, ${cx-50} ${cy+95} Q ${cx-30} ${cy+110}, ${cx-10} ${cy+125}
+    Q ${cx-5} ${cy+135}, ${cx} ${cy+140}
+    Q ${cx+5} ${cy+135}, ${cx+10} ${cy+125}
+    Q ${cx+30} ${cy+110}, ${cx+50} ${cy+95} Q ${cx+70} ${cy+75}, ${cx+100} ${cy+50}
+    Q ${cx+135} ${cy+15}, ${cx+142} ${cy-20} Q ${cx+148} ${cy-55}, ${cx+145} ${cy-95}
+    Q ${cx+130} ${cy-130}, ${cx+85} ${cy-150} Q ${cx+40} ${cy-168}, ${cx+50} ${cy-170}
+    Q ${cx+55} ${cy-145}, ${cx+50} ${cy-120} Q ${cx+40} ${cy-80}, ${cx} ${cy-55} Z
+  `);
+  wingBorder.setAttribute('fill','none'); wingBorder.setAttribute('stroke','rgba(200,190,230,0.35)'); wingBorder.setAttribute('stroke-width','2.5');
+  svg.appendChild(wingBorder);
+
+  // Body segments
+  const bodySegs = [cy-50,cy-30,cy-10,cy+10,cy+30,cy+50];
+  bodySegs.forEach(y => {
+    const seg = document.createElementNS(NS,'ellipse');
+    seg.setAttribute('cx',cx); seg.setAttribute('cy',y); seg.setAttribute('rx','7'); seg.setAttribute('ry','10');
+    seg.setAttribute('fill','rgba(40,30,60,0.8)'); seg.setAttribute('stroke','rgba(200,190,230,0.3)'); seg.setAttribute('stroke-width','1');
+    svg.appendChild(seg);
+  });
+
+  // Antennae
+  const ant = document.createElementNS(NS,'path');
+  ant.setAttribute('d',`M ${cx-4} ${cy-55} Q ${cx-25} ${cy-90}, ${cx-35} ${cy-95} M ${cx+4} ${cy-55} Q ${cx+25} ${cy-90}, ${cx+35} ${cy-95}`);
+  ant.setAttribute('stroke','rgba(200,190,230,0.4)'); ant.setAttribute('stroke-width','2'); ant.setAttribute('fill','none'); ant.setAttribute('stroke-linecap','round');
+  svg.appendChild(ant);
+  // Antenna tips
+  [[-35,-95],[35,-95]].forEach(([dx,dy])=>{
+    const tip = document.createElementNS(NS,'circle');
+    tip.setAttribute('cx',cx+dx); tip.setAttribute('cy',cy+dy); tip.setAttribute('r','3');
+    tip.setAttribute('fill','rgba(200,190,230,0.4)');
+    svg.appendChild(tip);
+  });
+
+  garden.appendChild(svg);
+}
+
+// ──────────── JAR OF HEARTS (Love) — Mason jar style ────────────
+function buildJar() {
+  const garden = document.getElementById('mood-garden'); garden.innerHTML = '';
+  const svg = makeSVG('0 0 360 400');
+  const jcx = 180;
+
+  // Jar body — large round mason jar
+  const jarBody = document.createElementNS(NS,'path');
+  jarBody.setAttribute('d','M 100 85 Q 95 90, 80 105 Q 60 130, 58 165 L 55 310 Q 55 355, 100 360 L 260 360 Q 305 355, 305 310 L 302 165 Q 300 130, 280 105 Q 265 90, 260 85');
+  jarBody.setAttribute('fill','none'); jarBody.setAttribute('stroke','rgba(200,190,230,0.5)'); jarBody.setAttribute('stroke-width','2');
+  jarBody.setAttribute('stroke-linejoin','round');
+  svg.appendChild(jarBody);
+
+  // Jar neck
+  const neck = document.createElementNS(NS,'path');
+  neck.setAttribute('d','M 100 85 L 100 65 Q 100 55, 110 52 L 250 52 Q 260 55, 260 65 L 260 85');
+  neck.setAttribute('fill','none'); neck.setAttribute('stroke','rgba(200,190,230,0.5)'); neck.setAttribute('stroke-width','2');
+  svg.appendChild(neck);
+
+  // Lid
+  const lid = document.createElementNS(NS,'rect');
+  lid.setAttribute('x','95'); lid.setAttribute('y','38'); lid.setAttribute('width','170'); lid.setAttribute('height','18'); lid.setAttribute('rx','5');
+  lid.setAttribute('fill','rgba(180,170,210,0.25)'); lid.setAttribute('stroke','rgba(200,190,230,0.5)'); lid.setAttribute('stroke-width','1.5');
+  svg.appendChild(lid);
+  // Lid threads
+  const thread1 = document.createElementNS(NS,'line');
+  thread1.setAttribute('x1','102'); thread1.setAttribute('y1','45'); thread1.setAttribute('x2','258'); thread1.setAttribute('y2','45');
+  thread1.setAttribute('stroke','rgba(200,190,230,0.3)'); thread1.setAttribute('stroke-width','0.8');
+  svg.appendChild(thread1);
+
+  // Glass shine lines
+  const shine1 = document.createElementNS(NS,'path');
+  shine1.setAttribute('d','M 72 130 Q 68 200, 70 290');
+  shine1.setAttribute('stroke','rgba(220,210,245,0.6)'); shine1.setAttribute('stroke-width','2.5'); shine1.setAttribute('fill','none'); shine1.setAttribute('opacity','0.5'); shine1.setAttribute('stroke-linecap','round');
+  svg.appendChild(shine1);
+  const shine2 = document.createElementNS(NS,'path');
+  shine2.setAttribute('d','M 80 140 Q 77 190, 78 260');
+  shine2.setAttribute('stroke','rgba(220,210,245,0.4)'); shine2.setAttribute('stroke-width','1.5'); shine2.setAttribute('fill','none'); shine2.setAttribute('opacity','0.3'); shine2.setAttribute('stroke-linecap','round');
+  svg.appendChild(shine2);
+
+  // Heart positions — scattered inside the jar, slightly overlapping, at various angles
+  const heartData = [
+    // Bottom row (1-6) — sitting on jar bottom
+    [108,342,- 8],[148,340,5],[188,338,-3],[228,342,8],[268,340,-5],[138,338,12],
+    // Row 2 (7-12)
+    [95,305,-15],[145,300,10],[195,302,-5],[245,298,8],[280,305,-12],[170,308,3],
+    // Row 3 (13-18)
+    [85,262,-10],[135,258,15],[185,260,-8],[235,256,6],[278,264,-18],[160,265,10],
+    // Row 4 (19-24)
+    [90,220,-12],[140,215,8],[190,218,-5],[240,214,12],[275,222,-8],[165,222,5],
+    // Row 5 (25-30)
+    [95,178,-8],[150,174,10],[200,176,-6],[250,178,14],[280,182,-10],[175,180,4],
+    // Top (31)
+    [130,138,8]
+  ];
+
+  for (let day = 1; day <= DAYS_IN_MONTH; day++) {
+    const s = dayState(day);
+    const hd = heartData[(day-1) % heartData.length];
+    const hx = hd[0], hy = hd[1], hRot = hd[2];
+    const g = document.createElementNS(NS,'g'); g.dataset.day = day; g.style.cursor = s.isFuture?'default':'pointer';
+
+    // Heart shape — bigger, rounder, matching the reference
+    const hs = 16;
+    const heart = document.createElementNS(NS,'path');
+    const hPath = `M 0 ${hs*0.5}
+      C ${-hs*0.1} ${hs*0.2}, ${-hs*0.7} ${-hs*0.1}, ${-hs*0.7} ${-hs*0.35}
+      C ${-hs*0.7} ${-hs*0.7}, ${-hs*0.35} ${-hs*0.85}, 0 ${-hs*0.5}
+      C ${hs*0.35} ${-hs*0.85}, ${hs*0.7} ${-hs*0.7}, ${hs*0.7} ${-hs*0.35}
+      C ${hs*0.7} ${-hs*0.1}, ${hs*0.1} ${hs*0.2}, 0 ${hs*0.5} Z`;
+    heart.setAttribute('d', hPath);
+    heart.setAttribute('transform',`translate(${hx},${hy}) rotate(${hRot})`);
+    heart.setAttribute('fill',s.fill); heart.setAttribute('fill-opacity',s.opacity);
+    heart.setAttribute('stroke',s.isFilled?'rgba(255,255,255,0.2)':'rgba(200,190,230,0.3)'); heart.setAttribute('stroke-width','1');
+    heart.setAttribute('class','petal-path'+(s.pulse?' today-pulse':''));
+    g.appendChild(heart);
+
+    addText(g,hx,hy+1,day,'8',s.isFilled?'#4A2A2A':'#8A8A8A','petal-text');
+    g.addEventListener('click',()=>onPetalClick(day)); svg.appendChild(g);
+  }
+
+  garden.appendChild(svg);
+}
+
+function onPetalClick(day) {
+  if (day > today) return;
+
+  if (moodData[day]) {
+    showDetailSheet(day);
+  } else {
+    selectedPetalDay = day;
+    openFeelingSheet();
+  }
+}
+
+// ============ FEELING SHEET ============
+function openFeelingSheet() {
+  document.getElementById('feeling-backdrop').classList.add('visible');
+  document.getElementById('feeling-sheet').classList.add('open');
+  document.querySelectorAll('.feeling-circle').forEach(c => c.classList.remove('selected'));
+  selectedFeeling = null;
+}
+
+function closeSheet() {
+  document.getElementById('feeling-backdrop').classList.remove('visible');
+  document.getElementById('feeling-sheet').classList.remove('open');
+}
+
+function selectFeeling(el, feeling) {
+  document.querySelectorAll('.feeling-circle').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedFeeling = feeling;
+
+  // Add glow
+  const dot = el.querySelector('.feeling-dot');
+  dot.style.boxShadow = `0 0 16px 4px ${feelingColors[feeling]}44`;
+}
+
+function confirmFeeling() {
+  if (!selectedFeeling) return;
+
+  const day = selectedPetalDay || today;
+  const noteInput = document.querySelector('#feeling-sheet .input-field');
+  moodData[day] = { feeling: selectedFeeling, note: noteInput.value || '' };
+
+  if (day === today && !moodData[day].wasRealtime) {
+    streakCount++;
+    moodData[day].wasRealtime = true;
+  }
+
+  closeSheet();
+  noteInput.value = '';
+
+  // Animate the petal
+  buildMoodGarden();
+  const petalG = document.querySelector(`g[data-day="${day}"] .petal-path`);
+  if (petalG) {
+    petalG.classList.add('fill-animate');
+  }
+
+  updateStreak();
+
+  // Micro toast
+  const messages = [
+    `Logged. Your ${selectedIcon} is growing.`,
+    `${streakCount} days in a row. Nice.`,
+    'Every check-in helps Joy know you better.'
+  ];
+  showToast(messages[Math.floor(Math.random() * messages.length)]);
+
+  selectedPetalDay = null;
+  selectedFeeling = null;
+}
+
+// ============ DETAIL SHEET ============
+function showDetailSheet(day) {
+  const entry = moodData[day];
+  if (!entry) return;
+
+  const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  document.getElementById('detail-date').textContent = `${months[5]} ${day}, 2026`;
+  document.getElementById('detail-dot').style.background = feelingColors[entry.feeling];
+  document.getElementById('detail-label').textContent = feelingNames[entry.feeling];
+  document.getElementById('detail-note').textContent = entry.note ? `"${entry.note}"` : '';
+  document.getElementById('detail-note').style.display = entry.note ? 'block' : 'none';
+
+  document.getElementById('detail-backdrop').classList.add('visible');
+  document.getElementById('detail-sheet').classList.add('open');
+}
+
+function closeDetailSheet() {
+  document.getElementById('detail-backdrop').classList.remove('visible');
+  document.getElementById('detail-sheet').classList.remove('open');
+}
+
+// ============ TOAST ============
+function showToast(msg) {
+  const toast = document.getElementById('micro-toast');
+  toast.textContent = msg;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 2500);
+}
+
+// ============ ONE THING ============
+let otFeeling = null;
+let otTriesLeft = 3;
+let otTodayEntry = null; // { text, why, time, status: 'active'|'completed' }
+
+const OT_CRISIS_WORDS = [
+  'suicide','kill myself','end my life','want to die','dont want to be here',
+  "don't want to be here",'hurt myself','self-harm','self harm','cutting myself',
+  'harming myself','kill someone','hurt someone','harm someone','no reason to live',
+  'better off dead','everyone would be better without me','i want to disappear',
+  'end it all','take my own life','not worth living'
+];
+
+const OT_SUGGESTIONS = [
+  { text: 'Take a 15-minute walk outside right now — no phone, just notice what you see.', why: 'Movement helps when stress feels physical. Fresh air resets your nervous system.', time: '~15 min', tags: ['stressed','anxious','angry'] },
+  { text: 'Write down three things that went right this week, even small ones.', why: 'Gratitude interrupts the negativity loop. It doesn\'t fix things, but it shifts the lens.', time: '~5 min', tags: ['sad','anxious','neutral'] },
+  { text: 'Text someone you\'ve been thinking about. Just a "hey, thinking of you."', why: 'Connection with people you care about shifts perspective. One message can change a day.', time: '~2 min', tags: ['sad','neutral','happy'] },
+  { text: 'Put on a song you love and do nothing else but listen to it. Really listen.', why: 'Music activates emotional processing. Giving it your full attention is a micro-meditation.', time: '~4 min', tags: ['stressed','sad','anxious'] },
+  { text: 'Pick one surface in your space and clean just that. Nothing else.', why: 'A small win in your environment creates a sense of control when everything feels chaotic.', time: '~10 min', tags: ['stressed','anxious','neutral'] },
+  { text: 'Step outside and take five deep breaths. Count each one.', why: 'Your body is holding tension. Five intentional breaths tell it that right now, you\'re safe.', time: '~2 min', tags: ['anxious','angry','stressed'] },
+  { text: 'Write a one-paragraph journal entry about how today feels. Don\'t filter it.', why: 'Putting feelings into words reduces their intensity. It\'s called affect labeling.', time: '~5 min', tags: ['sad','anxious','angry'] },
+  { text: 'Cook or make yourself something warm to drink. Be present while you do it.', why: 'Engaging your senses — warmth, smell, taste — grounds you in the present moment.', time: '~10 min', tags: ['sad','neutral','stressed'] },
+  { text: 'Do a 5-minute stretch. Focus on your neck, shoulders, and back.', why: 'Emotional tension lives in the body. Stretching is the fastest way to release it.', time: '~5 min', tags: ['stressed','angry','anxious'] },
+  { text: 'Open your notes app and write one thing you\'re proud of this month.', why: 'When you feel low, your brain forgets progress. This puts it back on the record.', time: '~3 min', tags: ['sad','neutral'] },
+  { text: 'Put your phone in another room for 30 minutes. See what happens.', why: 'Digital noise amplifies anxiety. A short break lets your mind settle to its natural pace.', time: '~30 min', tags: ['anxious','stressed'] },
+  { text: 'Draw or doodle something — anything. It doesn\'t have to be good.', why: 'Creative expression bypasses the analytical mind. It\'s a release valve for emotions.', time: '~10 min', tags: ['sad','stressed','neutral'] },
+  { text: 'Find a quiet spot, close your eyes, and just sit for two minutes. No agenda.', why: 'Stillness isn\'t doing nothing. It\'s letting your mind catch up with your body.', time: '~2 min', tags: ['anxious','stressed','angry'] },
+  { text: 'Think of someone who made you smile recently. Send them a thank you.', why: 'Expressing gratitude to others strengthens your own emotional state. It goes both ways.', time: '~3 min', tags: ['happy','neutral','sad'] },
+  { text: 'Dance to one song. Any song. Alone, badly, joyfully.', why: 'Movement + music + play. It\'s impossible to stay in your head when your body is moving.', time: '~4 min', tags: ['sad','stressed','neutral','happy'] },
+];
+let otUsedIndices = [];
+
+function otSelectFeeling(el) {
+  document.querySelectorAll('.ot-feeling-chip').forEach(c => c.classList.remove('active'));
+  if (otFeeling === el.dataset.feeling) {
+    otFeeling = null;
+  } else {
+    el.classList.add('active');
+    otFeeling = el.dataset.feeling;
+  }
+  otUpdateSubmitBtn();
+}
+
+function otUpdateCharCount() {
+  const ta = document.getElementById('ot-textarea');
+  const cc = document.getElementById('ot-char-count');
+  cc.textContent = `${ta.value.length} / 500`;
+  cc.className = 'ot-char-count' + (ta.value.length > 450 ? ' near' : '');
+  otUpdateSubmitBtn();
+}
+
+function otUpdateSubmitBtn() {
+  const ta = document.getElementById('ot-textarea');
+  document.getElementById('ot-submit-btn').disabled = ta.value.trim().length < 3 && !otFeeling;
+}
+
+function otCheckCrisis(text) {
+  const lower = text.toLowerCase();
+  return OT_CRISIS_WORDS.some(w => lower.includes(w));
+}
+
+function otShowState(stateId) {
+  const flexStates = ['ot-loading-state','ot-active-state','ot-completed-state','ot-crisis-state'];
+  ['ot-input-state','ot-loading-state','ot-suggestion-state','ot-active-state','ot-completed-state','ot-crisis-state','ot-custom-state']
+    .forEach(id => document.getElementById(id).style.display = 'none');
+  document.getElementById(stateId).style.display = flexStates.includes(stateId) ? 'flex' : '';
+  const footer = document.getElementById('ot-botanical-footer');
+  if (footer) footer.style.display = stateId === 'ot-crisis-state' ? 'none' : '';
+}
+
+function otPickSuggestion() {
+  let pool = OT_SUGGESTIONS.filter((_, i) => !otUsedIndices.includes(i));
+  if (otFeeling) {
+    const tagged = pool.filter(s => s.tags.includes(otFeeling));
+    if (tagged.length > 0) pool = tagged;
+  }
+  if (pool.length === 0) { otUsedIndices = []; pool = OT_SUGGESTIONS; }
+  const pick = pool[Math.floor(Math.random() * pool.length)];
+  const idx = OT_SUGGESTIONS.indexOf(pick);
+  otUsedIndices.push(idx);
+  return pick;
+}
+
+function otSubmit() {
+  const text = document.getElementById('ot-textarea').value.trim();
+
+  if (otCheckCrisis(text)) {
+    otShowState('ot-crisis-state');
+    return;
+  }
+
+  otShowState('ot-loading-state');
+  otTriesLeft = 3;
+
+  setTimeout(() => {
+    const s = otPickSuggestion();
+    document.getElementById('ot-suggestion-text').textContent = s.text;
+    document.getElementById('ot-suggestion-why').textContent = s.why;
+    document.getElementById('ot-suggestion-time').querySelector('span').textContent = s.time;
+    document.getElementById('ot-tries-left').textContent = `${otTriesLeft - 1} more suggestions available`;
+    otShowState('ot-suggestion-state');
+    otTriesLeft--;
+  }, 1800);
+}
+
+function otTryAnother() {
+  if (otTriesLeft <= 0) return;
+  const s = otPickSuggestion();
+  const card = document.querySelector('.ot-suggestion-card');
+  card.style.animation = 'none';
+  card.offsetHeight; // reflow
+  card.style.animation = 'otCardReveal 600ms var(--joy-ease-decelerate) both';
+  document.getElementById('ot-suggestion-text').textContent = s.text;
+  document.getElementById('ot-suggestion-why').textContent = s.why;
+  document.getElementById('ot-suggestion-time').querySelector('span').textContent = s.time;
+  otTriesLeft--;
+  if (otTriesLeft > 0) {
+    document.getElementById('ot-tries-left').textContent = `${otTriesLeft} more suggestion${otTriesLeft > 1 ? 's' : ''} available`;
+  } else {
+    document.getElementById('ot-tries-left').textContent = 'No more suggestions';
+    document.getElementById('ot-try-another').style.opacity = '0.3';
+    document.getElementById('ot-try-another').style.pointerEvents = 'none';
+  }
+}
+
+function otAccept() {
+  const text = document.getElementById('ot-suggestion-text').textContent;
+  otTodayEntry = { text, status: 'active' };
+  otShowState('ot-active-state');
+  document.getElementById('ot-active-text').textContent = text;
+  showToast('Saved. You got this.');
+}
+
+function otMarkDone() {
+  otTodayEntry.status = 'completed';
+  otShowState('ot-completed-state');
+  showToast('Nice. That counts.');
+}
+
+function otChange() {
+  otTodayEntry = null;
+  otResetInput();
+  otShowState('ot-input-state');
+}
+
+function otWriteOwn() {
+  otShowState('ot-custom-state');
+  document.getElementById('ot-custom-textarea').value = '';
+  document.getElementById('ot-custom-save-btn').disabled = true;
+}
+
+function otUpdateCustomBtn() {
+  const ta = document.getElementById('ot-custom-textarea');
+  document.getElementById('ot-custom-save-btn').disabled = ta.value.trim().length < 3;
+}
+
+function otSaveCustom() {
+  const text = document.getElementById('ot-custom-textarea').value.trim();
+  if (otCheckCrisis(text)) { otShowState('ot-crisis-state'); return; }
+  otTodayEntry = { text, status: 'active' };
+  otShowState('ot-active-state');
+  document.getElementById('ot-active-text').textContent = text;
+  showToast('Saved. Your call, your day.');
+}
+
+function otResetInput() {
+  document.getElementById('ot-textarea').value = '';
+  document.getElementById('ot-char-count').textContent = '0 / 500';
+  document.getElementById('ot-submit-btn').disabled = true;
+  document.querySelectorAll('.ot-feeling-chip').forEach(c => c.classList.remove('active'));
+  otFeeling = null;
+  otTriesLeft = 3;
+  otUsedIndices = [];
+  document.getElementById('ot-try-another').style.opacity = '';
+  document.getElementById('ot-try-another').style.pointerEvents = '';
+}
+
+const OT_AFFIRMATIONS = [
+  'One small step is still a step.',
+  'You are allowed to take it slow.',
+  'Showing up is enough.',
+  'Gentle with yourself today.',
+  'You are doing more than you think.',
+  'This moment is yours.',
+  'Breathe. You are here.',
+  'Progress, not perfection.',
+  'Small things matter deeply.',
+  'You deserve kindness today.',
+  'Be soft with where you are.',
+  'There is no wrong way to feel.',
+];
+
+function otSetAffirmation() {
+  const el = document.getElementById('ot-affirmation');
+  if (!el) return;
+  const text = OT_AFFIRMATIONS[Math.floor(Math.random() * OT_AFFIRMATIONS.length)];
+  el.style.animation = 'none';
+  el.offsetHeight;
+  el.textContent = text;
+  el.style.animation = '';
+}
+
+function otOnEnter() {
+  otSetAffirmation();
+  if (otTodayEntry) {
+    if (otTodayEntry.status === 'completed') {
+      otShowState('ot-completed-state');
+    } else {
+      otShowState('ot-active-state');
+      document.getElementById('ot-active-text').textContent = otTodayEntry.text;
+    }
+  } else {
+    otResetInput();
+    otShowState('ot-input-state');
+  }
+}
+</script>
+
+</body>
+</html>

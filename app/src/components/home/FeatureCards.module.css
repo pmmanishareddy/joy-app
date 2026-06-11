@@ -1,0 +1,57 @@
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  padding: 0 24px;
+  margin-top: 4px;
+}
+
+.card {
+  background: rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(200, 180, 230, 0.15);
+  border-radius: 16px;
+  padding: 18px 16px;
+  cursor: pointer;
+  transition: all 250ms var(--joy-ease);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+.card:hover {
+  background: rgba(255, 255, 255, 0.1);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  border-color: rgba(200, 180, 230, 0.25);
+}
+
+.card:active {
+  transform: scale(0.98);
+}
+
+.icon {
+  font-size: 28px;
+}
+
+.title {
+  font-size: 15px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.desc {
+  font-size: 12px;
+  color: rgba(200, 190, 220, 0.6);
+  line-height: 1.4;
+}
+
+.cardActive {
+  border-color: rgba(200, 180, 230, 0.35);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 0 20px rgba(142, 122, 181, 0.15);
+}
+.cardActive .desc {
+  color: rgba(220, 210, 240, 0.8);
+}

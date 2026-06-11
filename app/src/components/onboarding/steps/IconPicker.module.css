@@ -1,0 +1,43 @@
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  aspect-ratio: 1;
+  max-height: 150px;
+  background: var(--joy-card);
+  border: 1.5px solid transparent;
+  border-radius: var(--joy-radius-lg);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  cursor: pointer;
+  transition: all 200ms var(--joy-ease);
+}
+
+.cell:hover {
+  background: var(--joy-input);
+}
+
+.selected {
+  background: var(--joy-primary-light);
+  border-color: var(--joy-primary);
+}
+
+.emoji {
+  font-size: 56px;
+  line-height: 1;
+}
+
+.label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--joy-text-secondary);
+  letter-spacing: 0.3px;
+}

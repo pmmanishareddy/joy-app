@@ -1,0 +1,14 @@
+.track {
+  width: 100%;
+  height: 4px;
+  background: var(--joy-card-border);
+  border-radius: var(--joy-radius-full);
+  overflow: hidden;
+}
+
+.fill {
+  height: 100%;
+  background: var(--joy-primary);
+  border-radius: var(--joy-radius-full);
+  transition: width 450ms var(--joy-ease-emphasized);
+}

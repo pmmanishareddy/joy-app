@@ -1,0 +1,32 @@
+.date {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--joy-text);
+  margin-bottom: 12px;
+}
+
+.feeling {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.dot {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+}
+
+.feelingLabel {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--joy-text);
+}
+
+.note {
+  font-size: 15px;
+  color: var(--joy-text-secondary);
+  font-style: italic;
+  margin-bottom: 16px;
+}

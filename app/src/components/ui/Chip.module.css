@@ -1,0 +1,33 @@
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  padding: 8px 16px;
+  border-radius: var(--joy-radius-full);
+  background: var(--joy-input);
+  border: 1px solid var(--joy-card-border);
+  color: var(--joy-text-secondary);
+  font-size: 14px;
+  font-weight: 400;
+  transition: all 200ms var(--joy-ease);
+  cursor: pointer;
+  user-select: none;
+}
+
+.selected {
+  background: var(--joy-primary-light);
+  border: 1.5px solid var(--joy-primary);
+  color: var(--joy-primary);
+  font-weight: 500;
+}
+
+.dimmed {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.icon {
+  font-size: 20px;
+  line-height: 1;
+}

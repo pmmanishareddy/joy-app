@@ -1,0 +1,1370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Joy — Journal Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,500&family=Dancing+Script:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --joy-primary: #8E7AB5;
+  --joy-primary-hover: #7D69A4;
+  --joy-primary-light: #F0ECF6;
+  --joy-bg: #FAF8F5;
+  --joy-bg-secondary: #F2EDE8;
+  --joy-bg-home: #1A1228;
+  --joy-text: #2D2D2D;
+  --joy-text-secondary: #5C5C5C;
+  --joy-text-tertiary: #8A8A8A;
+  --joy-text-disabled: #B0B0B0;
+  --joy-card: #FFFFFF;
+  --joy-card-border: #E8E2DC;
+  --joy-success: #6BA88A;
+  --joy-error: #C4736E;
+  --joy-font: 'Nunito Sans', system-ui, sans-serif;
+  --joy-font-display: 'Cormorant Garamond', Georgia, serif;
+  --joy-ease: cubic-bezier(0.2, 0, 0, 1);
+  --joy-ease-emphasized: cubic-bezier(0.2, 0, 0, 1.2);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: var(--joy-font);
+  background: #121020;
+  min-height: 100vh;
+  color: var(--joy-text);
+  display: flex;
+  justify-content: center;
+}
+
+.phone-frame {
+  width: 100%;
+  max-width: 480px;
+  height: 100vh;
+  position: relative;
+  overflow: hidden;
+}
+
+.screen {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  display: none;
+  flex-direction: column;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+}
+.screen.active { display: flex; }
+.screen.slide-in {
+  display: flex;
+  animation: slideIn 400ms var(--joy-ease-emphasized) forwards;
+}
+.screen.slide-out {
+  display: flex;
+  animation: slideOut 300ms var(--joy-ease) forwards;
+}
+@keyframes slideIn { from { transform: translateX(100%); } to { transform: translateX(0); } }
+@keyframes slideOut { from { transform: translateX(0); } to { transform: translateX(100%); } }
+
+/* ========== LIST SCREEN ========== */
+.journal-list-screen {
+  background: var(--joy-bg-home);
+  color: #fff;
+  overflow: hidden;
+}
+.jl-scroll {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  position: relative;
+  z-index: 1;
+}
+
+.jl-header {
+  display: flex;
+  align-items: center;
+  padding: 56px 24px 16px;
+  gap: 12px;
+}
+.jl-back {
+  background: none;
+  border: none;
+  color: rgba(255,255,255,0.7);
+  font-size: 22px;
+  cursor: pointer;
+  padding: 4px;
+  line-height: 1;
+}
+.jl-back:hover { color: #fff; }
+.jl-header-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: #fff;
+  flex: 1;
+}
+
+/* Week selector */
+.jl-week-label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 24px 16px;
+  gap: 20px;
+}
+.jl-month-arrow {
+  background: none;
+  border: none;
+  color: rgba(255,255,255,0.5);
+  font-size: 20px;
+  cursor: pointer;
+  padding: 8px;
+  border-radius: 50%;
+  transition: all 200ms;
+}
+.jl-month-arrow:hover {
+  color: #fff;
+  background: rgba(255,255,255,0.08);
+}
+.jl-month-label {
+  font-family: var(--joy-font-display);
+  font-size: 24px;
+  font-weight: 600;
+  color: #fff;
+  cursor: pointer;
+  padding: 4px 16px;
+  border-radius: 12px;
+  transition: background 200ms;
+}
+.jl-month-label:hover {
+  background: rgba(255,255,255,0.06);
+}
+.jl-cal-btn {
+  background: rgba(255,255,255,0.08);
+  border: none;
+  font-size: 18px;
+  cursor: pointer;
+  padding: 6px 10px;
+  border-radius: 10px;
+  transition: background 200ms;
+  line-height: 1;
+}
+.jl-cal-btn:hover {
+  background: rgba(255,255,255,0.15);
+}
+
+/* Entry cards */
+.jl-entries {
+  padding: 0 24px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.jl-entry-card {
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 14px;
+  padding: 14px 16px;
+  cursor: pointer;
+  transition: all 250ms var(--joy-ease);
+  backdrop-filter: blur(12px);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.jl-entry-card:hover {
+  background: rgba(255,255,255,0.1);
+  transform: translateY(-1px);
+}
+.jl-entry-day-col {
+  text-align: center;
+  min-width: 40px;
+  flex-shrink: 0;
+}
+.jl-entry-day-name {
+  font-size: 11px;
+  font-weight: 700;
+  color: rgba(255,255,255,0.35);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.jl-entry-day-num {
+  font-size: 20px;
+  font-weight: 700;
+  color: rgba(255,255,255,0.8);
+  margin-top: 2px;
+}
+.jl-entry-card.today .jl-entry-day-num {
+  color: var(--joy-primary);
+}
+.jl-entry-divider {
+  width: 1px;
+  height: 36px;
+  background: rgba(255,255,255,0.1);
+  flex-shrink: 0;
+}
+.jl-entry-body {
+  flex: 1;
+  min-width: 0;
+}
+.jl-entry-word {
+  font-family: var(--joy-font-display);
+  font-size: 18px;
+  font-weight: 600;
+  color: #fff;
+  margin-bottom: 2px;
+}
+.jl-entry-preview {
+  font-size: 13px;
+  color: rgba(255,255,255,0.45);
+  line-height: 1.4;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.jl-entry-empty-text {
+  font-size: 13px;
+  color: rgba(255,255,255,0.3);
+  font-style: italic;
+}
+.jl-entry-sticker-dot {
+  font-size: 12px;
+  flex-shrink: 0;
+}
+
+/* FAB */
+.jl-fab-wrap {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 0;
+  z-index: 10;
+  pointer-events: none;
+}
+.jl-fab {
+  position: absolute;
+  bottom: 40px;
+  left: 24px;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--joy-primary);
+  border: none;
+  color: #fff;
+  font-size: 28px;
+  cursor: pointer;
+  box-shadow: 0 4px 20px rgba(142,122,181,0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 250ms var(--joy-ease), box-shadow 250ms;
+  pointer-events: auto;
+}
+.jl-fab:hover {
+  background: var(--joy-primary-hover);
+  box-shadow: 0 6px 28px rgba(142,122,181,0.5);
+}
+
+/* ========== EDITOR SCREEN ========== */
+.journal-editor-screen {
+  background: var(--joy-primary-light);
+}
+
+.je-top-section {
+  position: relative;
+  background: linear-gradient(170deg, #E2D8F0 0%, #EDE6F5 40%, #F0ECF6 100%);
+  padding: 14px 20px 20px;
+  overflow: hidden;
+}
+.je-top-section::before {
+  content: '';
+  position: absolute;
+  top: -20px;
+  right: -20px;
+  width: 120px;
+  height: 120px;
+  background: radial-gradient(circle, rgba(142,122,181,0.12) 0%, transparent 70%);
+  border-radius: 50%;
+}
+.je-top-section::after {
+  content: '';
+  position: absolute;
+  bottom: -30px;
+  left: -10px;
+  width: 80px;
+  height: 80px;
+  background: radial-gradient(circle, rgba(184,158,208,0.1) 0%, transparent 70%);
+  border-radius: 50%;
+}
+.je-top-nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 16px;
+  position: relative;
+  z-index: 1;
+}
+.je-back {
+  background: none;
+  border: none;
+  color: var(--joy-primary);
+  font-size: 20px;
+  cursor: pointer;
+  padding: 4px 6px;
+}
+.je-date-btn {
+  background: rgba(255,255,255,0.6);
+  border: 1px solid rgba(142,122,181,0.15);
+  color: var(--joy-primary);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 5px 14px;
+  border-radius: 20px;
+  cursor: pointer;
+  transition: all 200ms;
+  backdrop-filter: blur(8px);
+}
+.je-date-btn:hover { background: rgba(255,255,255,0.8); }
+.je-header-spacer { flex: 1; }
+.je-saved {
+  font-size: 11px;
+  color: var(--joy-success);
+  font-weight: 600;
+  opacity: 0;
+  transition: opacity 300ms;
+  background: rgba(255,255,255,0.5);
+  padding: 3px 10px;
+  border-radius: 12px;
+}
+.je-saved.visible { opacity: 1; }
+
+/* Botanical decorations */
+.je-deco-left, .je-deco-right {
+  position: absolute;
+  bottom: 8px;
+  opacity: 0.25;
+  z-index: 0;
+}
+.je-deco-left { left: 12px; }
+.je-deco-right { right: 12px; }
+
+/* Word of day */
+.je-word-area {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+}
+.je-word-input {
+  width: 100%;
+  border: none;
+  outline: none;
+  font-family: 'Dancing Script', cursive;
+  font-size: 32px;
+  font-weight: 600;
+  color: var(--joy-text);
+  background: transparent;
+  text-align: center;
+  padding: 0;
+}
+.je-word-input::placeholder {
+  color: rgba(142,122,181,0.4);
+}
+.je-word-underline {
+  width: 50px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--joy-primary), transparent);
+  opacity: 0.4;
+  margin: 6px auto 0;
+  border-radius: 1px;
+}
+
+/* Writing area */
+.je-writing-area {
+  flex: 1;
+  padding: 20px 24px;
+  overflow-y: auto;
+}
+.je-editor {
+  min-height: 300px;
+  outline: none;
+  font-family: var(--joy-font);
+  font-size: 16px;
+  line-height: 1.8;
+  color: var(--joy-text);
+  cursor: text;
+}
+.je-editor:empty::before {
+  content: attr(data-placeholder);
+  color: var(--joy-text-disabled);
+  pointer-events: none;
+}
+.je-editor .prompt-text {
+  color: var(--joy-primary);
+  font-style: italic;
+  font-weight: 500;
+  display: block;
+  margin: 12px 0 4px;
+}
+.je-editor .sticker-inline {
+  font-size: 24px;
+  vertical-align: middle;
+  margin: 0 2px;
+}
+
+/* ========== TOOLBAR ========== */
+.je-toolbar {
+  background: #fff;
+  border-top: 1px solid rgba(142,122,181,0.1);
+  padding: 8px 16px;
+  padding-bottom: max(8px, env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.je-tool-btn {
+  background: none;
+  border: none;
+  padding: 10px 14px;
+  border-radius: 12px;
+  cursor: pointer;
+  font-size: 14px;
+  color: var(--joy-text-secondary);
+  font-weight: 500;
+  transition: all 200ms;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.je-tool-btn:hover {
+  background: var(--joy-primary-light);
+  color: var(--joy-primary);
+}
+.je-tool-btn.active {
+  background: var(--joy-primary-light);
+  color: var(--joy-primary);
+}
+.je-tool-icon {
+  font-size: 18px;
+}
+
+/* Active color indicator */
+.je-color-dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid rgba(0,0,0,0.08);
+  display: inline-block;
+  vertical-align: middle;
+}
+
+/* ========== PANELS ========== */
+.je-panel {
+  display: none;
+  background: #fff;
+  border-top: 1px solid rgba(142,122,181,0.08);
+  padding: 12px 16px 16px;
+  max-height: 260px;
+  overflow-y: auto;
+  animation: panelSlide 250ms var(--joy-ease);
+}
+.je-panel.open { display: block; }
+@keyframes panelSlide { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+/* Prompt panel */
+.je-prompt-categories {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+.je-prompt-cat {
+  flex-shrink: 0;
+  padding: 6px 16px;
+  border-radius: 20px;
+  border: 1.5px solid rgba(142,122,181,0.2);
+  background: none;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--joy-text-secondary);
+  cursor: pointer;
+  transition: all 200ms;
+}
+.je-prompt-cat:hover {
+  border-color: var(--joy-primary);
+  color: var(--joy-primary);
+}
+.je-prompt-cat.active {
+  background: var(--joy-primary);
+  border-color: var(--joy-primary);
+  color: #fff;
+}
+.je-prompt-cat.active:hover {
+  background: var(--joy-primary-hover);
+  border-color: var(--joy-primary-hover);
+  color: #fff;
+}
+.je-prompt-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.je-prompt-item {
+  padding: 12px 16px;
+  background: var(--joy-primary-light);
+  border-radius: 12px;
+  font-size: 14px;
+  color: var(--joy-text);
+  cursor: pointer;
+  transition: all 200ms;
+  line-height: 1.4;
+  border: 1.5px solid transparent;
+}
+.je-prompt-item:hover {
+  border-color: var(--joy-primary);
+  background: #E8E0F2;
+}
+
+/* Color panel */
+.je-color-grid {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 8px 0;
+}
+.je-color-swatch {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 3px solid transparent;
+  cursor: pointer;
+  transition: all 200ms;
+  position: relative;
+}
+.je-color-swatch:hover { transform: scale(1.12); }
+.je-color-swatch.active {
+  border-color: var(--joy-primary);
+  box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--joy-primary);
+}
+.je-color-swatch::after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+}
+.je-color-label {
+  font-size: 12px;
+  color: var(--joy-text-tertiary);
+  margin-bottom: 8px;
+}
+
+/* Sticker panel */
+.je-sticker-categories {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+.je-sticker-cat {
+  flex-shrink: 0;
+  padding: 6px 14px;
+  border-radius: 20px;
+  border: 1.5px solid rgba(142,122,181,0.2);
+  background: none;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--joy-text-secondary);
+  cursor: pointer;
+  transition: all 200ms;
+}
+.je-sticker-cat:hover {
+  border-color: var(--joy-primary);
+  color: var(--joy-primary);
+}
+.je-sticker-cat.active {
+  background: var(--joy-primary);
+  border-color: var(--joy-primary);
+  color: #fff;
+}
+.je-sticker-cat.active:hover {
+  background: var(--joy-primary-hover);
+  border-color: var(--joy-primary-hover);
+  color: #fff;
+}
+.je-sticker-grid {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 4px;
+}
+.je-sticker {
+  font-size: 28px;
+  padding: 8px 4px;
+  text-align: center;
+  cursor: pointer;
+  border-radius: 10px;
+  transition: all 150ms;
+  line-height: 1;
+}
+.je-sticker:hover {
+  background: var(--joy-primary-light);
+  transform: scale(1.15);
+}
+.je-sticker:active {
+  transform: scale(0.95);
+}
+
+/* ========== COSMIC BACKGROUND (list screen) ========== */
+.jl-cosmic {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+}
+.jl-cosmic .orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(60px);
+  opacity: 0.15;
+}
+.jl-cosmic .orb-1 { width: 300px; height: 300px; background: #8E7AB5; top: -80px; right: -60px; }
+.jl-cosmic .orb-2 { width: 250px; height: 250px; background: #B088C8; bottom: 20%; left: -80px; }
+.jl-cosmic .orb-3 { width: 200px; height: 200px; background: #7BA4CF; bottom: -40px; right: 20%; }
+
+.journal-list-screen > *:not(.jl-cosmic) { position: relative; z-index: 1; }
+
+/* ========== DATE PICKER MODAL ========== */
+.je-date-modal {
+  display: none;
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.5);
+  z-index: 100;
+  align-items: center;
+  justify-content: center;
+  animation: fadeIn 200ms;
+}
+.je-date-modal.open { display: flex; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+.je-date-modal-content {
+  background: #fff;
+  border-radius: 20px;
+  padding: 24px;
+  width: 320px;
+  max-width: 90vw;
+  animation: modalPop 300ms var(--joy-ease-emphasized);
+}
+@keyframes modalPop { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+.je-cal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+.je-cal-title {
+  font-family: var(--joy-font-display);
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--joy-text);
+}
+.je-cal-arrow {
+  background: none;
+  border: none;
+  font-size: 18px;
+  cursor: pointer;
+  padding: 8px;
+  border-radius: 50%;
+  color: var(--joy-text-secondary);
+  transition: all 200ms;
+}
+.je-cal-arrow:hover { background: var(--joy-primary-light); color: var(--joy-primary); }
+
+.je-cal-days-header {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  margin-bottom: 8px;
+}
+.je-cal-day-label {
+  text-align: center;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--joy-text-tertiary);
+  padding: 4px;
+  text-transform: uppercase;
+}
+
+.je-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+}
+.je-cal-day {
+  text-align: center;
+  padding: 8px 4px;
+  font-size: 14px;
+  cursor: pointer;
+  border-radius: 10px;
+  transition: all 200ms;
+  color: var(--joy-text);
+}
+.je-cal-day:hover { background: var(--joy-primary-light); }
+.je-cal-day.today {
+  font-weight: 700;
+  color: var(--joy-primary);
+}
+.je-cal-day.selected {
+  background: var(--joy-primary);
+  color: #fff;
+  font-weight: 700;
+}
+.je-cal-day.other-month {
+  color: var(--joy-text-disabled);
+}
+.je-cal-day.has-entry {
+  position: relative;
+}
+.je-cal-day.has-entry::after {
+  content: '';
+  position: absolute;
+  bottom: 3px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--joy-primary);
+  opacity: 0.6;
+}
+</style>
+</head>
+<body>
+
+<div class="phone-frame">
+
+  <!-- ========== LIST SCREEN ========== -->
+  <div id="list-screen" class="screen journal-list-screen active">
+    <div class="jl-cosmic">
+      <div class="orb orb-1"></div>
+      <div class="orb orb-2"></div>
+      <div class="orb orb-3"></div>
+    </div>
+
+    <div class="jl-scroll">
+      <div class="jl-header">
+        <button class="jl-back">&#8592;</button>
+        <span class="jl-header-title">Journal</span>
+        <svg class="jl-logo" width="36" height="40" viewBox="0 0 100 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="50" cy="44" rx="38" ry="35" fill="rgba(196,176,220,0.15)"/>
+          <path d="M 50 72 C 49 82, 47 92, 48 106" stroke="rgba(126,168,122,0.5)" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+          <path d="M 48 90 C 40 86, 32 85, 28 88 C 32 91, 40 91, 48 90 Z" fill="rgba(126,168,122,0.4)"/>
+          <ellipse cx="50" cy="24" rx="16" ry="20" fill="rgba(212,196,232,0.7)"/>
+          <ellipse cx="50" cy="24" rx="16" ry="20" transform="rotate(-65, 50, 46)" fill="rgba(212,196,232,0.7)"/>
+          <ellipse cx="50" cy="24" rx="16" ry="20" transform="rotate(65, 50, 46)" fill="rgba(212,196,232,0.7)"/>
+          <ellipse cx="50" cy="24" rx="14" ry="18" transform="rotate(-130, 50, 46)" fill="rgba(184,158,208,0.7)"/>
+          <ellipse cx="50" cy="24" rx="14" ry="18" transform="rotate(130, 50, 46)" fill="rgba(184,158,208,0.7)"/>
+          <circle cx="50" cy="46" r="8" fill="rgba(232,220,240,0.8)"/>
+          <circle cx="50" cy="46" r="5" fill="rgba(212,196,232,0.8)"/>
+        </svg>
+      </div>
+
+      <div class="jl-week-label">
+        <button class="jl-month-arrow" onclick="changeWeek(-1)">&#8249;</button>
+        <span class="jl-month-label" id="week-label" onclick="openListDatePicker()">This Week</span>
+        <button class="jl-month-arrow" onclick="changeWeek(1)">&#8250;</button>
+        <button class="jl-cal-btn" onclick="openListDatePicker()" title="Jump to date">&#128197;</button>
+      </div>
+
+      <div class="jl-entries" id="entry-list">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+
+    <div class="jl-fab-wrap">
+      <button class="jl-fab" onclick="openEditor(null)">+</button>
+    </div>
+  </div>
+
+  <!-- ========== EDITOR SCREEN ========== -->
+  <div id="editor-screen" class="screen journal-editor-screen">
+    <div class="je-top-section">
+      <!-- Botanical decorations -->
+      <svg class="je-deco-left" width="32" height="50" viewBox="0 0 32 50" fill="none">
+        <path d="M16 48 C15 38, 12 28, 16 8" stroke="#7EA87A" stroke-width="1.5" stroke-linecap="round" fill="none" opacity="0.6"/>
+        <ellipse cx="10" cy="18" rx="8" ry="5" transform="rotate(-30, 10, 18)" fill="#B89ED0" opacity="0.5"/>
+        <ellipse cx="22" cy="12" rx="7" ry="4" transform="rotate(20, 22, 12)" fill="#D4C4E8" opacity="0.5"/>
+        <ellipse cx="12" cy="6" rx="6" ry="4" transform="rotate(-10, 12, 6)" fill="#D4C4E8" opacity="0.4"/>
+      </svg>
+      <svg class="je-deco-right" width="32" height="50" viewBox="0 0 32 50" fill="none">
+        <path d="M16 48 C17 38, 20 28, 16 8" stroke="#7EA87A" stroke-width="1.5" stroke-linecap="round" fill="none" opacity="0.6"/>
+        <ellipse cx="22" cy="18" rx="8" ry="5" transform="rotate(30, 22, 18)" fill="#D4C4E8" opacity="0.5"/>
+        <ellipse cx="10" cy="12" rx="7" ry="4" transform="rotate(-20, 10, 12)" fill="#B89ED0" opacity="0.5"/>
+        <ellipse cx="20" cy="6" rx="6" ry="4" transform="rotate(10, 20, 6)" fill="#D4C4E8" opacity="0.4"/>
+      </svg>
+
+      <div class="je-top-nav">
+        <button class="je-back" onclick="closeEditor()">&#8592;</button>
+        <button class="je-date-btn" id="editor-date-btn" onclick="openDatePicker()">Today, Jun 11</button>
+        <div class="je-header-spacer"></div>
+        <span class="je-saved" id="saved-indicator">&#10003; Saved</span>
+        <svg width="34" height="37" viewBox="0 0 100 110" fill="none" xmlns="http://www.w3.org/2000/svg" style="position:relative;z-index:1;">
+          <defs>
+            <linearGradient id="je-pg" x1="30%" y1="0%" x2="70%" y2="100%"><stop offset="0%" stop-color="#D4C4E8"/><stop offset="100%" stop-color="#A48BBE"/></linearGradient>
+            <linearGradient id="je-pd" x1="30%" y1="0%" x2="70%" y2="100%"><stop offset="0%" stop-color="#B89ED0"/><stop offset="100%" stop-color="#8E7AB5"/></linearGradient>
+            <linearGradient id="je-sg" x1="50%" y1="0%" x2="50%" y2="100%"><stop offset="0%" stop-color="#7EA87A"/><stop offset="100%" stop-color="#5A8A56"/></linearGradient>
+          </defs>
+          <path d="M 50 72 C 49 82, 47 92, 48 106" stroke="url(#je-sg)" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+          <path d="M 48 90 C 40 86, 32 85, 28 88 C 32 91, 40 91, 48 90 Z" fill="#7EA87A" opacity="0.7"/>
+          <ellipse cx="50" cy="24" rx="16" ry="20" fill="url(#je-pg)"/>
+          <ellipse cx="50" cy="24" rx="16" ry="20" transform="rotate(-65, 50, 46)" fill="url(#je-pg)"/>
+          <ellipse cx="50" cy="24" rx="16" ry="20" transform="rotate(65, 50, 46)" fill="url(#je-pg)"/>
+          <ellipse cx="50" cy="24" rx="14" ry="18" transform="rotate(-130, 50, 46)" fill="url(#je-pd)"/>
+          <ellipse cx="50" cy="24" rx="14" ry="18" transform="rotate(130, 50, 46)" fill="url(#je-pd)"/>
+          <circle cx="50" cy="46" r="8" fill="#E8DCF0"/>
+          <circle cx="50" cy="46" r="5" fill="#D4C4E8"/>
+        </svg>
+      </div>
+
+      <div class="je-word-area">
+        <input
+          type="text"
+          class="je-word-input"
+          id="word-input"
+          placeholder="One word for today..."
+          maxlength="30"
+          oninput="onEditorChange()"
+        />
+        <div class="je-word-underline"></div>
+      </div>
+    </div>
+
+    <div class="je-writing-area">
+      <div
+        class="je-editor"
+        id="editor"
+        contenteditable="true"
+        data-placeholder="What's on your mind?"
+        oninput="onEditorChange()"
+      ></div>
+    </div>
+
+    <!-- Toolbar -->
+    <div class="je-toolbar">
+      <button class="je-tool-btn" onclick="togglePanel('prompts')" id="btn-prompts">
+        <span class="je-tool-icon">💡</span> Prompts
+      </button>
+      <button class="je-tool-btn" onclick="togglePanel('colors')" id="btn-colors">
+        <span class="je-tool-icon">🎨</span>
+        <span class="je-color-dot" id="active-color-dot" style="background: #2D2D2D;"></span>
+      </button>
+      <button class="je-tool-btn" onclick="togglePanel('stickers')" id="btn-stickers">
+        <span class="je-tool-icon">😊</span> Stickers
+      </button>
+    </div>
+
+    <!-- Prompts Panel -->
+    <div class="je-panel" id="panel-prompts">
+      <div class="je-prompt-categories" id="prompt-cats"></div>
+      <div class="je-prompt-list" id="prompt-list"></div>
+    </div>
+
+    <!-- Colors Panel -->
+    <div class="je-panel" id="panel-colors">
+      <div class="je-color-label">Text color</div>
+      <div class="je-color-grid" id="color-grid"></div>
+    </div>
+
+    <!-- Stickers Panel -->
+    <div class="je-panel" id="panel-stickers">
+      <div class="je-sticker-categories" id="sticker-cats"></div>
+      <div class="je-sticker-grid" id="sticker-grid"></div>
+    </div>
+  </div>
+
+  <!-- ========== DATE PICKER MODAL ========== -->
+  <div class="je-date-modal" id="date-modal">
+    <div class="je-date-modal-content">
+      <div class="je-cal-header">
+        <button class="je-cal-arrow" onclick="calChangeMonth(-1)">&#8249;</button>
+        <span class="je-cal-title" id="cal-title">June 2026</span>
+        <button class="je-cal-arrow" onclick="calChangeMonth(1)">&#8250;</button>
+      </div>
+      <div class="je-cal-days-header">
+        <span class="je-cal-day-label">Sun</span>
+        <span class="je-cal-day-label">Mon</span>
+        <span class="je-cal-day-label">Tue</span>
+        <span class="je-cal-day-label">Wed</span>
+        <span class="je-cal-day-label">Thu</span>
+        <span class="je-cal-day-label">Fri</span>
+        <span class="je-cal-day-label">Sat</span>
+      </div>
+      <div class="je-cal-grid" id="cal-grid"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ========== DATA ==========
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const DAYS_SHORT = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+
+const PROMPTS = {
+  'Wellness': [
+    'What did you do for yourself today?',
+    'How does your body feel right now?',
+    "What's one thing you're grateful for today?",
+    'What made you feel calm or at peace recently?',
+  ],
+  'Success': [
+    'What went well today?',
+    "What's something you're proud of recently?",
+    "What's a small win you almost overlooked?",
+    'What skill or strength did you use today?',
+  ],
+  'Health': [
+    'How did you sleep last night?',
+    'What did you eat that made you feel good?',
+    'Did you move your body today? How did it feel?',
+    "What's one healthy choice you made today?",
+  ],
+  'Self Love': [
+    'What would you tell your best friend if they felt like you do?',
+    'Write one thing you like about yourself.',
+    'What boundary did you set or wish you had set today?',
+    'How did you show yourself kindness today?',
+  ],
+};
+
+const TEXT_COLORS = [
+  { hex: '#2D2D2D', name: 'Charcoal' },
+  { hex: '#6B5B8A', name: 'Deep Purple' },
+  { hex: '#C97B7B', name: 'Dusty Rose' },
+  { hex: '#5A8A7A', name: 'Sage Teal' },
+  { hex: '#B8963E', name: 'Warm Gold' },
+  { hex: '#5B7EA8', name: 'Ocean Blue' },
+  { hex: '#C4736E', name: 'Soft Coral' },
+  { hex: '#5A7A5A', name: 'Forest Green' },
+];
+
+const STICKERS = {
+  'Feelings': ['😊','😢','😍','😭','😤','😌','😴','🤩'],
+  'Nature':   ['🌸','☀️','🌙','⭐','🌈','☁️','🍃','🦋'],
+  'Comfort':  ['☕','🧸','📖','🎵','🕯️','🛁','🍪','🤗'],
+  'Vibes':    ['🎉','✨','🏆','🙌','👏','🔥','👑','💎'],
+};
+
+// Demo journal entries
+const demoEntries = [
+  { date: new Date(2026, 5, 11), word: 'Hopeful', text: 'Started building the journal feature for Joy today. It feels like the app is really coming together. There\'s something special about creating a space where people can be honest with themselves.', stickers: true },
+  { date: new Date(2026, 5, 9), word: 'Restless', text: 'Couldn\'t sleep well. My mind kept racing about the presentation tomorrow. Did some breathing exercises and they helped a bit. Need to remember that I\'ve prepared enough.', stickers: false },
+  { date: new Date(2026, 5, 7), word: 'Grateful', text: 'Had coffee with an old friend. We talked for three hours and it felt like no time had passed. Some connections just don\'t fade. I need to do this more often.', stickers: true },
+  { date: new Date(2026, 5, 4), word: 'Tired', text: 'Long day at work. Sometimes it\'s okay to just survive the day. Tomorrow will be better. Going to make some tea and read before bed.', stickers: false },
+  { date: new Date(2026, 5, 1), word: 'Fresh', text: 'First day of a new month. Set some intentions: be kinder to myself, move my body more, and actually use this journal. Here we go.', stickers: false },
+];
+
+// ========== STATE ==========
+const TODAY = new Date(2026, 5, 11);
+let weekOffset = 0; // 0 = this week, -1 = last week, etc.
+let calMonth = 5;
+let calYear = 2026;
+let selectedDate = new Date(2026, 5, 11);
+let activePanel = null;
+let currentColor = '#2D2D2D';
+let activePromptCat = 'Wellness';
+let activeStickerCat = 'Feelings';
+let saveTimeout = null;
+let datePickerContext = 'editor'; // 'editor' or 'list'
+
+function getWeekDays(offset) {
+  const days = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(TODAY);
+    d.setDate(TODAY.getDate() + (offset * 7) - i);
+    days.push(d);
+  }
+  return days;
+}
+
+function getWeekLabel(offset) {
+  if (offset === 0) return 'This Week';
+  if (offset === -1) return 'Last Week';
+  const days = getWeekDays(offset);
+  const start = days[0];
+  const end = days[6];
+  const startStr = `${MONTHS[start.getMonth()].slice(0,3)} ${start.getDate()}`;
+  const endStr = `${MONTHS[end.getMonth()].slice(0,3)} ${end.getDate()}`;
+  return `${startStr} – ${endStr}`;
+}
+
+function sameDay(a, b) {
+  return a.getDate() === b.getDate() && a.getMonth() === b.getMonth() && a.getFullYear() === b.getFullYear();
+}
+
+// ========== LIST SCREEN ==========
+function renderEntryList() {
+  const list = document.getElementById('entry-list');
+  const days = getWeekDays(weekOffset);
+  document.getElementById('week-label').textContent = getWeekLabel(weekOffset);
+
+  const withEntries = days
+    .map(d => ({ date: d, entry: demoEntries.find(e => sameDay(e.date, d)) }))
+    .filter(d => d.entry)
+    .reverse();
+
+  if (withEntries.length === 0) {
+    list.innerHTML = `
+      <div style="display:flex;flex-direction:column;align-items:center;padding:60px 40px;text-align:center;">
+        <div style="font-family:var(--joy-font-display);font-size:22px;color:rgba(255,255,255,0.7);margin-bottom:8px;font-weight:600;">No entries this week.</div>
+        <div style="font-size:14px;color:rgba(255,255,255,0.4);line-height:1.5;">Your story starts whenever you're ready.</div>
+      </div>
+    `;
+    return;
+  }
+
+  list.innerHTML = withEntries.map(({ date: d, entry }) => {
+    const dayName = DAYS_SHORT[d.getDay()];
+    const dayNum = d.getDate();
+    const isToday = sameDay(d, TODAY);
+    const iso = d.toISOString();
+    return `
+      <div class="jl-entry-card${isToday ? ' today' : ''}" onclick="openEditor('${iso}')">
+        <div class="jl-entry-day-col">
+          <div class="jl-entry-day-name">${dayName}</div>
+          <div class="jl-entry-day-num">${dayNum}</div>
+        </div>
+        <div class="jl-entry-divider"></div>
+        <div class="jl-entry-body">
+          <div class="jl-entry-word">${entry.word}</div>
+          <div class="jl-entry-preview">${entry.text}</div>
+        </div>
+        ${entry.stickers ? '<span class="jl-entry-sticker-dot">✨</span>' : ''}
+      </div>
+    `;
+  }).join('');
+}
+
+function changeWeek(delta) {
+  if (weekOffset + delta > 0) return;
+  weekOffset += delta;
+  renderEntryList();
+}
+
+// ========== EDITOR ==========
+function openEditor(dateStr) {
+  if (dateStr) {
+    selectedDate = new Date(dateStr);
+  } else {
+    selectedDate = new Date(2026, 5, 11);
+  }
+  updateDateButton();
+
+  // Load entry if exists
+  const entry = demoEntries.find(e =>
+    e.date.getDate() === selectedDate.getDate() &&
+    e.date.getMonth() === selectedDate.getMonth() &&
+    e.date.getFullYear() === selectedDate.getFullYear()
+  );
+
+  const wordInput = document.getElementById('word-input');
+  const editor = document.getElementById('editor');
+
+  if (entry) {
+    wordInput.value = entry.word;
+    editor.innerHTML = entry.text;
+  } else {
+    wordInput.value = '';
+    editor.innerHTML = '';
+  }
+
+  closeAllPanels();
+  document.getElementById('saved-indicator').classList.remove('visible');
+
+  const listScreen = document.getElementById('list-screen');
+  const editorScreen = document.getElementById('editor-screen');
+  listScreen.classList.remove('active');
+  editorScreen.classList.remove('slide-out');
+  editorScreen.classList.add('slide-in');
+  setTimeout(() => {
+    editorScreen.classList.remove('slide-in');
+    editorScreen.classList.add('active');
+  }, 400);
+}
+
+function closeEditor() {
+  const listScreen = document.getElementById('list-screen');
+  const editorScreen = document.getElementById('editor-screen');
+  editorScreen.classList.remove('active');
+  editorScreen.classList.add('slide-out');
+  setTimeout(() => {
+    editorScreen.classList.remove('slide-out');
+    listScreen.classList.add('active');
+  }, 300);
+}
+
+function updateDateButton() {
+  const today = new Date(2026, 5, 11);
+  const btn = document.getElementById('editor-date-btn');
+  const isToday = selectedDate.getDate() === today.getDate() &&
+    selectedDate.getMonth() === today.getMonth() &&
+    selectedDate.getFullYear() === today.getFullYear();
+  const monthName = MONTHS[selectedDate.getMonth()].slice(0, 3);
+  btn.textContent = isToday
+    ? `Today, ${monthName} ${selectedDate.getDate()}`
+    : `${monthName} ${selectedDate.getDate()}, ${selectedDate.getFullYear()}`;
+}
+
+function onEditorChange() {
+  clearTimeout(saveTimeout);
+  const indicator = document.getElementById('saved-indicator');
+  indicator.classList.remove('visible');
+  saveTimeout = setTimeout(() => {
+    indicator.classList.add('visible');
+    setTimeout(() => indicator.classList.remove('visible'), 2000);
+  }, 1500);
+}
+
+// ========== TOOLBAR PANELS ==========
+function togglePanel(name) {
+  const panel = document.getElementById('panel-' + name);
+  const btn = document.getElementById('btn-' + name);
+  const wasOpen = panel.classList.contains('open');
+
+  closeAllPanels();
+
+  if (!wasOpen) {
+    panel.classList.add('open');
+    btn.classList.add('active');
+    activePanel = name;
+
+    if (name === 'prompts') renderPrompts();
+    if (name === 'colors') renderColors();
+    if (name === 'stickers') renderStickers();
+  }
+}
+
+function closeAllPanels() {
+  document.querySelectorAll('.je-panel').forEach(p => p.classList.remove('open'));
+  document.querySelectorAll('.je-tool-btn').forEach(b => b.classList.remove('active'));
+  activePanel = null;
+}
+
+// ========== PROMPTS ==========
+function renderPrompts() {
+  const catContainer = document.getElementById('prompt-cats');
+  const cats = Object.keys(PROMPTS);
+  catContainer.innerHTML = cats.map(c =>
+    `<button class="je-prompt-cat ${c === activePromptCat ? 'active' : ''}" onclick="selectPromptCat('${c}')">${c}</button>`
+  ).join('');
+  renderPromptList();
+}
+
+function selectPromptCat(cat) {
+  activePromptCat = cat;
+  renderPrompts();
+}
+
+function renderPromptList() {
+  const list = document.getElementById('prompt-list');
+  list.innerHTML = PROMPTS[activePromptCat].map(p =>
+    `<div class="je-prompt-item" onclick="insertPrompt('${p.replace(/'/g, "\\'")}')">${p}</div>`
+  ).join('');
+}
+
+function insertPrompt(text) {
+  const editor = document.getElementById('editor');
+  const promptEl = document.createElement('span');
+  promptEl.className = 'prompt-text';
+  promptEl.textContent = text;
+  editor.appendChild(promptEl);
+  editor.appendChild(document.createElement('br'));
+  editor.appendChild(document.createElement('br'));
+  editor.focus();
+
+  // Place cursor at end
+  const range = document.createRange();
+  range.selectNodeContents(editor);
+  range.collapse(false);
+  const sel = window.getSelection();
+  sel.removeAllRanges();
+  sel.addRange(range);
+
+  onEditorChange();
+  closeAllPanels();
+}
+
+// ========== COLORS ==========
+function renderColors() {
+  const grid = document.getElementById('color-grid');
+  grid.innerHTML = TEXT_COLORS.map(c =>
+    `<div class="je-color-swatch ${c.hex === currentColor ? 'active' : ''}"
+          style="background: ${c.hex};"
+          title="${c.name}"
+          onclick="selectColor('${c.hex}')"></div>`
+  ).join('');
+}
+
+function selectColor(hex) {
+  currentColor = hex;
+  document.getElementById('active-color-dot').style.background = hex;
+
+  // Apply color to new text
+  document.execCommand('foreColor', false, hex);
+
+  renderColors();
+
+  // Focus back on editor
+  document.getElementById('editor').focus();
+}
+
+// ========== STICKERS ==========
+function renderStickers() {
+  const catContainer = document.getElementById('sticker-cats');
+  const cats = Object.keys(STICKERS);
+  catContainer.innerHTML = cats.map(c =>
+    `<button class="je-sticker-cat ${c === activeStickerCat ? 'active' : ''}" onclick="selectStickerCat('${c}')">${c}</button>`
+  ).join('');
+  renderStickerGrid();
+}
+
+function selectStickerCat(cat) {
+  activeStickerCat = cat;
+  renderStickers();
+}
+
+function renderStickerGrid() {
+  const grid = document.getElementById('sticker-grid');
+  grid.innerHTML = STICKERS[activeStickerCat].map(s =>
+    `<div class="je-sticker" onclick="insertSticker('${s}')">${s}</div>`
+  ).join('');
+}
+
+function insertSticker(emoji) {
+  const editor = document.getElementById('editor');
+  const stickerEl = document.createElement('span');
+  stickerEl.className = 'sticker-inline';
+  stickerEl.textContent = emoji;
+
+  // Insert at cursor or append
+  const sel = window.getSelection();
+  if (sel.rangeCount > 0 && editor.contains(sel.anchorNode)) {
+    const range = sel.getRangeAt(0);
+    range.deleteContents();
+    range.insertNode(stickerEl);
+    range.setStartAfter(stickerEl);
+    range.collapse(true);
+    sel.removeAllRanges();
+    sel.addRange(range);
+  } else {
+    editor.appendChild(stickerEl);
+  }
+
+  onEditorChange();
+  editor.focus();
+}
+
+// ========== DATE PICKER ==========
+function openDatePicker() {
+  datePickerContext = 'editor';
+  calMonth = selectedDate.getMonth();
+  calYear = selectedDate.getFullYear();
+  renderCalendar();
+  document.getElementById('date-modal').classList.add('open');
+}
+
+function openListDatePicker() {
+  datePickerContext = 'list';
+  calMonth = TODAY.getMonth();
+  calYear = TODAY.getFullYear();
+  renderCalendar();
+  document.getElementById('date-modal').classList.add('open');
+}
+
+function closeDatePicker() {
+  document.getElementById('date-modal').classList.remove('open');
+}
+
+function calChangeMonth(delta) {
+  calMonth += delta;
+  if (calMonth > 11) { calMonth = 0; calYear++; }
+  if (calMonth < 0) { calMonth = 11; calYear--; }
+  renderCalendar();
+}
+
+function renderCalendar() {
+  document.getElementById('cal-title').textContent = `${MONTHS[calMonth]} ${calYear}`;
+
+  const grid = document.getElementById('cal-grid');
+  const firstDay = new Date(calYear, calMonth, 1).getDay();
+  const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+  const today = new Date(2026, 5, 11);
+
+  let html = '';
+
+  // Previous month padding
+  const prevDays = new Date(calYear, calMonth, 0).getDate();
+  for (let i = firstDay - 1; i >= 0; i--) {
+    html += `<div class="je-cal-day other-month">${prevDays - i}</div>`;
+  }
+
+  // Current month
+  for (let d = 1; d <= daysInMonth; d++) {
+    const date = new Date(calYear, calMonth, d);
+    const isToday = date.getDate() === today.getDate() && date.getMonth() === today.getMonth() && date.getFullYear() === today.getFullYear();
+    const isSelected = date.getDate() === selectedDate.getDate() && date.getMonth() === selectedDate.getMonth() && date.getFullYear() === selectedDate.getFullYear();
+    const hasEntry = demoEntries.some(e => e.date.getDate() === d && e.date.getMonth() === calMonth && e.date.getFullYear() === calYear);
+
+    let classes = 'je-cal-day';
+    if (isToday) classes += ' today';
+    if (isSelected) classes += ' selected';
+    if (hasEntry) classes += ' has-entry';
+
+    html += `<div class="${classes}" onclick="pickDate(${calYear},${calMonth},${d})">${d}</div>`;
+  }
+
+  // Next month padding
+  const totalCells = firstDay + daysInMonth;
+  const remaining = (7 - (totalCells % 7)) % 7;
+  for (let i = 1; i <= remaining; i++) {
+    html += `<div class="je-cal-day other-month">${i}</div>`;
+  }
+
+  grid.innerHTML = html;
+}
+
+function pickDate(year, month, day) {
+  selectedDate = new Date(year, month, day);
+  closeDatePicker();
+
+  if (datePickerContext === 'list') {
+    // Jump the week view to contain the picked date
+    const diffMs = selectedDate.getTime() - TODAY.getTime();
+    const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+    weekOffset = Math.floor(diffDays / 7);
+    if (diffDays < 0 && diffDays % 7 !== 0) weekOffset--;
+    renderEntryList();
+  } else {
+    updateDateButton();
+    const entry = demoEntries.find(e =>
+      e.date.getDate() === day && e.date.getMonth() === month && e.date.getFullYear() === year
+    );
+    document.getElementById('word-input').value = entry ? entry.word : '';
+    document.getElementById('editor').innerHTML = entry ? entry.text : '';
+  }
+}
+
+// Close modal on backdrop click
+document.getElementById('date-modal').addEventListener('click', function(e) {
+  if (e.target === this) closeDatePicker();
+});
+
+// ========== INIT ==========
+renderEntryList();
+</script>
+
+</body>
+</html>

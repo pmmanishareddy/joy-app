@@ -1,0 +1,70 @@
+:root {
+  /* Brand */
+  --joy-primary: #8E7AB5;
+  --joy-primary-hover: #7D69A4;
+  --joy-primary-light: #F0ECF6;
+
+  /* Backgrounds */
+  --joy-bg: #FAF8F5;
+  --joy-bg-secondary: #F2EDE8;
+  --joy-bg-tertiary: #EAE4DD;
+  --joy-bg-home: #1A1228;
+
+  /* Text */
+  --joy-text: #2D2D2D;
+  --joy-text-secondary: #5C5C5C;
+  --joy-text-tertiary: #8A8A8A;
+  --joy-text-disabled: #B0B0B0;
+
+  /* Surfaces */
+  --joy-card: #FFFFFF;
+  --joy-card-border: #E8E2DC;
+  --joy-input: #F7F3EF;
+
+  /* Feelings */
+  --joy-happy: #F0C75E;
+  --joy-sad: #B088C8;
+  --joy-neutral: #E8A0BF;
+  --joy-angry: #E07272;
+  --joy-stressed: #E8945A;
+  --joy-anxious: #7BA4CF;
+  --joy-empty: #E0DBD5;
+
+  /* Semantic */
+  --joy-success: #6BA88A;
+  --joy-error: #C4736E;
+  --joy-error-bg: #F9EFEE;
+  --joy-warning: #C9A86C;
+  --joy-info: #7BA0C4;
+
+  /* Typography */
+  --joy-font: 'Nunito Sans', system-ui, sans-serif;
+  --joy-font-display: 'Cormorant Garamond', Georgia, serif;
+
+  /* Spacing */
+  --joy-space-xs: 4px;
+  --joy-space-sm: 8px;
+  --joy-space-md: 16px;
+  --joy-space-lg: 24px;
+  --joy-space-xl: 32px;
+  --joy-space-2xl: 48px;
+  --joy-edge: 24px;
+
+  /* Radius */
+  --joy-radius-sm: 8px;
+  --joy-radius-md: 12px;
+  --joy-radius-lg: 16px;
+  --joy-radius-xl: 24px;
+  --joy-radius-full: 9999px;
+
+  /* Animation */
+  --joy-ease: cubic-bezier(0.2, 0, 0, 1);
+  --joy-ease-emphasized: cubic-bezier(0.2, 0, 0, 1.2);
+  --joy-ease-decelerate: cubic-bezier(0.0, 0, 0.2, 1);
+  --joy-ease-breathing: cubic-bezier(0.45, 0, 0.55, 1);
+  --joy-ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --joy-duration-quick: 180ms;
+  --joy-duration-short: 250ms;
+  --joy-duration-medium: 400ms;
+  --joy-duration-long: 600ms;
+}

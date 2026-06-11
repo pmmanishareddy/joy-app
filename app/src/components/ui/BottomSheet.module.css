@@ -1,0 +1,39 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.3);
+  z-index: 10;
+  opacity: 0;
+  transition: opacity 300ms var(--joy-ease);
+}
+
+.backdrop.show {
+  opacity: 1;
+}
+
+.sheet {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translate(-50%, 100%);
+  width: 100%;
+  max-width: 430px;
+  background: var(--joy-card);
+  border-radius: 16px 16px 0 0;
+  padding: 8px 24px 40px;
+  z-index: 11;
+  transition: transform 400ms var(--joy-ease-emphasized);
+  box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.06);
+}
+
+.sheet.open {
+  transform: translate(-50%, 0);
+}
+
+.handle {
+  width: 36px;
+  height: 4px;
+  background: var(--joy-card-border);
+  border-radius: 9999px;
+  margin: 0 auto 16px;
+}

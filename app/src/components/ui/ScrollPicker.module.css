@@ -1,0 +1,60 @@
+.wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.label {
+  font-size: 13px;
+  color: var(--joy-text-secondary);
+  font-weight: 500;
+}
+
+.viewport {
+  position: relative;
+  height: 200px;
+  width: 80px;
+  overflow: hidden;
+}
+
+.highlight {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: 40px;
+  transform: translateY(-50%);
+  background: var(--joy-primary-light);
+  border-radius: var(--joy-radius-sm);
+  border: 1.5px solid var(--joy-primary);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.list {
+  height: 100%;
+  overflow-y: auto;
+  scroll-snap-type: y mandatory;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.list::-webkit-scrollbar {
+  display: none;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  scroll-snap-align: center;
+  font-size: 18px;
+  color: var(--joy-text-tertiary);
+  transition: color 150ms;
+}
+
+.active {
+  color: var(--joy-text);
+  font-weight: 600;
+}
