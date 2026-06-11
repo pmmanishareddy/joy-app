@@ -124,28 +124,58 @@ export default function BreathePage() {
   const reverbRef = useRef<ConvolverNode | null>(null)
   const cancelledRef = useRef(false)
 
+  // Unlock AudioContext on first user touch/click anywhere on the page.
+  // Mobile browsers block audio until a gesture has interacted with an AudioContext.
   useEffect(() => {
-    if ('speechSynthesis' in window) {
-      speechSynthesis.getVoices()
+    if ('speechSynthesis' in window) speechSynthesis.getVoices()
+
+    const ACtx = window.AudioContext || (window as any).webkitAudioContext
+    if (!ACtx) return
+
+    function unlockAudio() {
+      if (audioCtxRef.current) return
+      const ctx = new ACtx() as AudioContext
+      const buf = ctx.createBuffer(1, 1, ctx.sampleRate)
+      const src = ctx.createBufferSource()
+      src.buffer = buf
+      src.connect(ctx.destination)
+      src.start(0)
+      ctx.resume().then(() => { audioCtxRef.current = ctx })
+      document.removeEventListener('touchstart', unlockAudio)
+      document.removeEventListener('touchend', unlockAudio)
+      document.removeEventListener('click', unlockAudio)
+    }
+
+    document.addEventListener('touchstart', unlockAudio, { once: false })
+    document.addEventListener('touchend', unlockAudio, { once: false })
+    document.addEventListener('click', unlockAudio, { once: false })
+
+    return () => {
+      document.removeEventListener('touchstart', unlockAudio)
+      document.removeEventListener('touchend', unlockAudio)
+      document.removeEventListener('click', unlockAudio)
     }
   }, [])
 
   const startMusic = useCallback(() => {
-    if (!musicEnabled || audioCtxRef.current) return
-    const ctx = new AudioContext()
-    audioCtxRef.current = ctx
+    if (!musicEnabled) return
 
-    // Mobile browsers require playing audio synchronously within a user gesture.
-    // Play a silent buffer to unlock the audio context, then resume.
-    const silent = ctx.createBuffer(1, 1, ctx.sampleRate)
-    const src = ctx.createBufferSource()
-    src.buffer = silent
-    src.connect(ctx.destination)
-    src.start()
+    // If AudioContext wasn't unlocked yet, create one now
+    const ACtx = window.AudioContext || (window as any).webkitAudioContext
+    if (!audioCtxRef.current && ACtx) {
+      const ctx = new ACtx() as AudioContext
+      ctx.resume()
+      audioCtxRef.current = ctx
+    }
+    const ctx = audioCtxRef.current
+    if (!ctx) return
     if (ctx.state === 'suspended') ctx.resume()
 
+    // Don't double-start music
+    if (musicGainRef.current) return
+
     const gain = ctx.createGain()
-    gain.gain.setValueAtTime(0, ctx.currentTime)
+    gain.gain.setValueAtTime(0.01, ctx.currentTime)
     gain.gain.linearRampToValueAtTime(1, ctx.currentTime + 5)
     gain.connect(ctx.destination)
     musicGainRef.current = gain
@@ -186,11 +216,10 @@ export default function BreathePage() {
       })
       chordIndex++
     }
-    // Schedule first chord via AudioContext timeline (stays within gesture scope)
-    const now = ctx.currentTime
+    // First chord via AudioContext scheduler (no setTimeout)
     const chords0 = chords[0]
     chords0.forEach((freq, i) => {
-      playPianoNote(ctx, gain, reverb, freq, now + 2 + i * 0.8, 0.055 + (i === 0 ? 0.01 : 0))
+      playPianoNote(ctx, gain, reverb, freq, ctx.currentTime + 2 + i * 0.8, 0.055 + (i === 0 ? 0.01 : 0))
     })
     chordIndex = 1
     pianoIntervalRef.current = window.setInterval(playChord, 5500)
@@ -205,9 +234,8 @@ export default function BreathePage() {
       musicNodesRef.current.forEach(n => { try { n.stop() } catch {} })
       musicNodesRef.current = []
       reverbRef.current = null
-      if (audioCtxRef.current) { try { audioCtxRef.current.close() } catch {} }
-      audioCtxRef.current = null
       musicGainRef.current = null
+      // Keep audioCtxRef alive so it stays unlocked for mobile reuse
     }, 4000)
   }, [])
 
