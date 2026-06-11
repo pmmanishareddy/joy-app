@@ -236,15 +236,21 @@ export default function BreathePage() {
 
   const stopMusic = useCallback(() => {
     if (pianoIntervalRef.current) { clearInterval(pianoIntervalRef.current); pianoIntervalRef.current = null }
-    if (musicGainRef.current && audioCtxRef.current) {
-      musicGainRef.current.gain.linearRampToValueAtTime(0, audioCtxRef.current.currentTime + 3)
+    // Capture current nodes so the delayed stop doesn't kill a new session's nodes
+    const oldGain = musicGainRef.current
+    const oldNodes = [...musicNodesRef.current]
+    const oldReverb = reverbRef.current
+    // Clear refs immediately so startMusic can create fresh ones
+    musicGainRef.current = null
+    musicNodesRef.current = []
+    reverbRef.current = null
+    if (oldGain && audioCtxRef.current) {
+      oldGain.gain.linearRampToValueAtTime(0, audioCtxRef.current.currentTime + 3)
     }
     setTimeout(() => {
-      musicNodesRef.current.forEach(n => { try { n.stop() } catch {} })
-      musicNodesRef.current = []
-      reverbRef.current = null
-      musicGainRef.current = null
-      // Keep audioCtxRef alive so it stays unlocked for mobile reuse
+      oldNodes.forEach(n => { try { n.stop() } catch {} })
+      if (oldGain) try { oldGain.disconnect() } catch {}
+      if (oldReverb) try { oldReverb.disconnect() } catch {}
     }, 4000)
   }, [])
 
