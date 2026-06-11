@@ -133,6 +133,7 @@ export default function BreathePage() {
   const startMusic = useCallback(() => {
     if (!musicEnabled || audioCtxRef.current) return
     const ctx = new AudioContext()
+    if (ctx.state === 'suspended') ctx.resume()
     audioCtxRef.current = ctx
     const gain = ctx.createGain()
     gain.gain.setValueAtTime(0, ctx.currentTime)
@@ -199,9 +200,21 @@ export default function BreathePage() {
     cancelledRef.current = true
     if (intervalRef.current) clearInterval(intervalRef.current)
     if (timeoutRef.current) clearTimeout(timeoutRef.current)
-    speechSynthesis.cancel()
+    if ('speechSynthesis' in window) speechSynthesis.cancel()
     stopMusic()
   }, [stopMusic])
+
+  useEffect(() => {
+    return () => {
+      cancelledRef.current = true
+      if (intervalRef.current) clearInterval(intervalRef.current)
+      if (timeoutRef.current) clearTimeout(timeoutRef.current)
+      if ('speechSynthesis' in window) speechSynthesis.cancel()
+      if (pianoIntervalRef.current) clearInterval(pianoIntervalRef.current)
+      musicNodesRef.current.forEach(n => { try { n.stop() } catch {} })
+      if (audioCtxRef.current) { try { audioCtxRef.current.close() } catch {} }
+    }
+  }, [])
 
   const updateTimer = useCallback(() => {
     const remaining = Math.max(0, duration * 60 - elapsedRef.current)
@@ -370,7 +383,7 @@ export default function BreathePage() {
         <HomeBackground />
         <div className={styles.pickContent}>
         <div className={styles.pickHeader}>
-          <button className={styles.pickBack} onClick={() => navigate('/')}>&#8592;</button>
+          <button className={styles.pickBack} onClick={() => { cleanup(); navigate('/') }}>&#8592;</button>
           <div className={styles.pickTitle}>Breathe</div>
           <div className={styles.headerSpacer} />
           <OrchidLogo size={36} />
@@ -498,7 +511,7 @@ export default function BreathePage() {
           </div>
         </div>
         <button className={styles.completeBtn} onClick={() => { setScreen('pick'); cleanup() }}>Breathe again</button>
-        <button className={styles.completeLink} onClick={() => navigate('/')}>Back to Joy</button>
+        <button className={styles.completeLink} onClick={() => { cleanup(); navigate('/') }}>Back to Joy</button>
       </div>
     </div>
   )
