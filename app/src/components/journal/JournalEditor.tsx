@@ -68,26 +68,6 @@ export default function JournalEditor({
     setWord(entry?.word_of_day ?? '')
   }, [entry, date])
 
-  useEffect(() => {
-    if (prefillText && editorRef.current) {
-      const existing = editorRef.current.textContent ?? ''
-      if (!existing.includes(prefillText)) {
-        if (existing.trim()) {
-          editorRef.current.appendChild(document.createElement('br'))
-          editorRef.current.appendChild(document.createElement('br'))
-        }
-        const span = document.createElement('span')
-        span.className = styles.promptText
-        span.textContent = prefillText
-        editorRef.current.appendChild(span)
-        editorRef.current.appendChild(document.createElement('br'))
-        editorRef.current.appendChild(document.createElement('br'))
-        placeCaretAtEnd(editorRef.current)
-        triggerAutoSave()
-      }
-    }
-  }, [prefillText, triggerAutoSave])
-
   const getEditorState = useCallback(() => {
     if (!editorRef.current) return { content: [] as JournalBlock[], plainText: '', hasStickers: false }
 
@@ -138,6 +118,26 @@ export default function JournalEditor({
       setTimeout(() => setSaved(false), 2000)
     }, 2500)
   }, [date, word, autoSave, getEditorState])
+
+  useEffect(() => {
+    if (prefillText && editorRef.current) {
+      const existing = editorRef.current.textContent ?? ''
+      if (!existing.includes(prefillText)) {
+        if (existing.trim()) {
+          editorRef.current.appendChild(document.createElement('br'))
+          editorRef.current.appendChild(document.createElement('br'))
+        }
+        const span = document.createElement('span')
+        span.className = styles.promptText
+        span.textContent = prefillText
+        editorRef.current.appendChild(span)
+        editorRef.current.appendChild(document.createElement('br'))
+        editorRef.current.appendChild(document.createElement('br'))
+        placeCaretAtEnd(editorRef.current)
+        triggerAutoSave()
+      }
+    }
+  }, [prefillText, triggerAutoSave])
 
   const handleBack = async () => {
     const { content, plainText, hasStickers } = getEditorState()
