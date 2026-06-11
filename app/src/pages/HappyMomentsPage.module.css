@@ -71,18 +71,6 @@
   padding-bottom: 100px;
 }
 
-.dateGroup {
-  margin-bottom: 4px;
-}
-.dateLabel {
-  font-size: 12px;
-  font-weight: 600;
-  color: rgba(200, 190, 220, 0.4);
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  padding: 12px 0 6px;
-}
-
 .momentCard {
   background: rgba(255, 255, 255, 0.06);
   border: 1px solid rgba(255, 255, 255, 0.08);
@@ -104,11 +92,20 @@
   line-height: 1.5;
   flex: 1;
 }
-.momentTime {
-  font-size: 11px;
-  color: rgba(200, 190, 220, 0.35);
+.momentMeta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
   flex-shrink: 0;
-  padding-top: 3px;
+  gap: 2px;
+}
+.momentDate {
+  font-size: 11px;
+  color: rgba(200, 190, 220, 0.45);
+}
+.momentTime {
+  font-size: 10px;
+  color: rgba(200, 190, 220, 0.3);
 }
 
 /* FAB */

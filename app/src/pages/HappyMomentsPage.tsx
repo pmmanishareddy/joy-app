@@ -27,21 +27,6 @@ function formatTime(dateStr: string): string {
   return `${h % 12 || 12}:${m} ${ampm}`
 }
 
-function groupByDate(moments: { id: string; moment: string; created_at: string }[], todayStr: string) {
-  const groups: { label: string; items: typeof moments }[] = []
-  const map = new Map<string, typeof moments>()
-
-  for (const m of moments) {
-    const label = formatDateLabel(m.created_at, todayStr)
-    if (!map.has(label)) {
-      map.set(label, [])
-      groups.push({ label, items: map.get(label)! })
-    }
-    map.get(label)!.push(m)
-  }
-  return groups
-}
-
 export default function HappyMomentsPage() {
   const navigate = useNavigate()
   const { user } = useAuth()
@@ -76,8 +61,6 @@ export default function HappyMomentsPage() {
     setEditorOpen(false)
   }
 
-  const groups = groupByDate(moments, todayStr)
-
   return (
     <div className={styles.page}>
       <HomeBackground />
@@ -103,16 +86,14 @@ export default function HappyMomentsPage() {
           </div>
         ) : (
           <div className={styles.list}>
-            {groups.map(group => (
-              <div key={group.label} className={styles.dateGroup}>
-                <div className={styles.dateLabel}>{group.label}</div>
-                {group.items.map(m => (
-                  <div key={m.id} className={styles.momentCard}>
-                    <span className={styles.momentIcon}>💛</span>
-                    <span className={styles.momentText}>{m.moment}</span>
-                    <span className={styles.momentTime}>{formatTime(m.created_at)}</span>
-                  </div>
-                ))}
+            {moments.map(m => (
+              <div key={m.id} className={styles.momentCard}>
+                <span className={styles.momentIcon}>💛</span>
+                <span className={styles.momentText}>{m.moment}</span>
+                <div className={styles.momentMeta}>
+                  <span className={styles.momentDate}>{formatDateLabel(m.created_at, todayStr)}</span>
+                  <span className={styles.momentTime}>{formatTime(m.created_at)}</span>
+                </div>
               </div>
             ))}
           </div>
