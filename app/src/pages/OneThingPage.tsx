@@ -269,7 +269,7 @@ export default function OneThingPage() {
                 <span>📝</span> Write about it
               </button>
               <button className={styles.completedBtn} onClick={() => navigate('/breathe')}>
-                <span>🧘</span> Breathe
+                <span>🪷</span> Breathe
               </button>
             </div>
             <span className={styles.changeLink} onClick={() => navigate('/')}>
