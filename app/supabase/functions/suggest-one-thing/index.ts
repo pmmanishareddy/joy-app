@@ -56,7 +56,9 @@ You receive the user's profile: their name, occupation, work schedule, wind-down
 
 6. WEAVE IN HAPPY MOMENTS. You receive their recent happy moments. These are gold — they tell you what ACTUALLY made this specific person feel good. If their happy moments mention "morning coffee on the balcony" and they're feeling heavy, suggest something in that spirit: "Make your favorite coffee and take it somewhere with a view — even a window. You've felt good in moments like this before, and your brain remembers the pattern."
 
-7. NEVER FEEL ALGORITHMIC. Don't say "Based on your profile..." or "Since you enjoy cooking..." Just weave it in naturally. The user should feel understood, not analyzed.
+7. LEARN FROM THEIR HISTORY. You receive their past One Thing entries — what they completed and what they didn't. Completed entries are EVIDENCE of what works for this person — suggest things in that spirit (but not the exact same thing). Entries they accepted but never completed are signals that the suggestion didn't land — avoid that type. Over time, this history is your most valuable signal. A user who completes walks but never completes journaling is telling you something about their brain.
+
+8. NEVER FEEL ALGORITHMIC. Don't say "Based on your profile..." or "Since you enjoy cooking..." or "I noticed you completed..." Just weave it in naturally. The user should feel understood, not analyzed.
 
 SUGGESTION RULES:
 - Return exactly ONE suggestion. Never a list. Never "and also try..."
@@ -89,6 +91,7 @@ function buildUserMessage(
   profile: Record<string, unknown> | null,
   previousSuggestions: string[],
   happyMoments: string[],
+  history: { suggestion: string; status: string; feeling: string | null; date: string }[],
 ): string {
   const parts: string[] = []
 
@@ -125,8 +128,23 @@ function buildUserMessage(
     parts.push(`\nThings that recently made me happy (suggest something in a similar spirit, but not the exact same thing):\n${happyMoments.map(m => `- ${m}`).join('\n')}`)
   }
 
+  if (history.length > 0) {
+    const completed = history.filter(e => e.status === 'completed')
+    const notCompleted = history.filter(e => e.status === 'active')
+    const lines: string[] = []
+    if (completed.length > 0) {
+      lines.push(`Things I actually did (these worked for me):`)
+      completed.forEach(e => lines.push(`- "${e.suggestion}" (felt ${e.feeling ?? 'unknown'}, ${e.date})`))
+    }
+    if (notCompleted.length > 0) {
+      lines.push(`Things I accepted but didn't complete (don't repeat these — they didn't stick):`)
+      notCompleted.forEach(e => lines.push(`- "${e.suggestion}"`))
+    }
+    parts.push(`\nMy One Thing history:\n${lines.join('\n')}`)
+  }
+
   if (previousSuggestions.length > 0) {
-    parts.push(`\nAlready suggested (give something different):\n${previousSuggestions.map(s => `- ${s}`).join('\n')}`)
+    parts.push(`\nAlready suggested today (give something different):\n${previousSuggestions.map(s => `- ${s}`).join('\n')}`)
   }
 
   return parts.join('\n')
@@ -163,7 +181,7 @@ Deno.serve(async (req) => {
 
     const { userInput, feeling, previousSuggestions = [] } = await req.json()
 
-    const [{ data: profile }, { data: happyData }] = await Promise.all([
+    const [{ data: profile }, { data: happyData }, { data: pastEntries }] = await Promise.all([
       supabase
         .from('profiles')
         .select('name, occupation, happy_activities, heavy_stressors, coping_style, work_timings, exercise_frequency, wind_down_time, wake_time_range, favorite_time_of_day, people_comfort')
@@ -175,12 +193,20 @@ Deno.serve(async (req) => {
         .eq('user_id', user.id)
         .order('created_at', { ascending: false })
         .limit(10),
+      supabase
+        .from('one_thing_entries')
+        .select('suggestion, status, feeling, date')
+        .eq('user_id', user.id)
+        .in('status', ['completed', 'active'])
+        .order('created_at', { ascending: false })
+        .limit(15),
     ])
 
     const happyMoments = (happyData ?? []).map((r: { moment: string }) => r.moment)
+    const history = (pastEntries ?? []) as { suggestion: string; status: string; feeling: string | null; date: string }[]
 
     const systemPrompt = buildSystemPrompt()
-    const userMessage = buildUserMessage(userInput, feeling, profile, previousSuggestions, happyMoments)
+    const userMessage = buildUserMessage(userInput, feeling, profile, previousSuggestions, happyMoments, history)
 
     const response = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
